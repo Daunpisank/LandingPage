@@ -347,11 +347,11 @@ export default function App() {
       <header
         className={`fixed inset-x-0 top-0 z-40 transition-all duration-200 ${
           isScrolled
-            ? 'bg-white/95 backdrop-blur-md border-b border-[#E2E8F0] shadow-sm'
-            : 'bg-white/80 backdrop-blur-sm border-b border-transparent'
+            ? 'bg-white/95 backdrop-blur-md border-b-2 border-[#BAE6FD] shadow-[0_8px_28px_-8px_rgba(15,41,66,0.14)]'
+            : 'bg-white/92 backdrop-blur-md border-b border-[#BAE6FD]/70 shadow-[0_4px_20px_-8px_rgba(15,41,66,0.08)]'
         }`}
       >
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 xl:gap-4 px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-2.5 xl:gap-4 px-4 py-3.5 xl:py-4 sm:px-6">
           {/* Zone 1: Brand Wordmark + Maskot */}
           <a
             href="index.html"
@@ -363,25 +363,25 @@ export default function App() {
                 alt="Maskot Sunat Nano"
                 referrerPolicy="no-referrer"
                 onError={() => setMascotError(true)}
-                className="h-9 w-9 xl:h-11 xl:w-11 rounded-xl object-cover border border-[#E2E8F0]"
+                className="h-10 w-10 xl:h-12 xl:w-12 rounded-xl object-cover border border-[#BAE6FD]"
               />
             ) : (
-              <span className="inline-flex h-9 w-9 xl:h-11 xl:w-11 items-center justify-center rounded-xl bg-[#0284C7] text-white font-heading font-bold text-sm">
+              <span className="inline-flex h-10 w-10 xl:h-12 xl:w-12 items-center justify-center rounded-xl bg-[#0284C7] text-white font-heading font-bold text-sm">
                 SN
               </span>
             )}
             <span className="flex flex-col leading-none">
-              <SunatNanoWordmark className="text-lg xl:text-2xl" />
+              <SunatNanoWordmark className="text-lg xl:text-[26px]" />
               <span className="mt-0.5 font-heading text-[10px] xl:text-xs font-semibold tracking-wide text-[#0B4F6C]">
                 sunat canggih &amp; modern
               </span>
             </span>
           </a>
 
-          {/* Zone 2: Pill Nav Links Sejajar (Beranda, Metode, Layanan, Galeri, Cabang, Edukasi, Kontak & Reservasi) */}
+          {/* Zone 2: Bar Navigasi Sejajar (Beranda, Metode, Layanan, Galeri, Cabang, Edukasi, Kontak & Reservasi) */}
           <nav
             aria-label="Navigasi Utama"
-            className="hidden lg:flex items-center gap-0.5 xl:gap-1"
+            className="hidden lg:flex items-center gap-0.5 xl:gap-1 rounded-full border border-[#BAE6FD] bg-[#F0F9FF] p-1 xl:p-1.5 shadow-[inset_0_1px_2px_rgba(15,41,66,0.04)]"
           >
             {NAV_LINKS.map((item) => {
               const isActive = currentPage === item.id;
@@ -407,9 +407,9 @@ export default function App() {
             <button
               type="button"
               onClick={() => openConsultation()}
-              className="typo-cta hidden sm:inline-flex min-h-[40px] xl:min-h-[42px] items-center justify-center gap-1.5 rounded-2xl bg-[#489BE2] px-3.5 xl:px-5 py-2 text-[13px] xl:text-[14.5px] text-white shadow-sm hover:bg-[#3182CE] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#489BE2]"
+              className="typo-cta hidden sm:inline-flex min-h-[42px] xl:min-h-[48px] items-center justify-center gap-2 rounded-2xl bg-[#1D6FB8] px-3.5 xl:px-6 py-2 xl:py-2.5 text-[13.5px] xl:text-[15.5px] text-white shadow-md hover:bg-[#0B4F6C] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D6FB8]"
             >
-              <MessageCircle className="h-4 w-4" />
+              <MessageCircle className="h-4 w-4 xl:h-5 xl:w-5" />
               <span>Konsultasi Gratis</span>
             </button>
 
@@ -418,7 +418,7 @@ export default function App() {
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-expanded={mobileMenuOpen}
               aria-label={mobileMenuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#E2E8F0] bg-white text-[#0F2942] lg:hidden hover:bg-[#EBF5FD] transition-colors"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#BAE6FD] bg-[#F0F9FF] text-[#0B4F6C] lg:hidden hover:bg-[#E0F2FE] transition-colors"
             >
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -469,7 +469,7 @@ export default function App() {
             {/* GANTI URL_GAMBAR_ANDA_DI_SINI DENGAN LINK GAMBAR BARU */}
             <section
               id="beranda"
-              className="hero-fullbleed relative overflow-hidden pt-24 pb-14 sm:pt-28 sm:pb-16 lg:pt-32 lg:pb-20"
+              className="hero-fullbleed relative overflow-hidden pt-28 pb-14 sm:pt-32 sm:pb-16 lg:pt-36 lg:pb-20"
             >
               <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
                 <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
@@ -911,29 +911,76 @@ export default function App() {
                               src={branch.imageSrc}
                               alt={branch.imageAlt}
                               referrerPolicy="no-referrer"
-                              className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
+                              className="branch-card-photo"
                             />
                           </div>
 
-                          <div className="p-6 pb-4">
-                            <h3 className="font-heading text-xl font-bold text-[#0F2942]">
+                          <div className="p-5 sm:p-6 pb-4">
+                            <h3 className="font-heading text-xl font-bold leading-snug text-[#202124]">
                               {branch.clinicName}
                             </h3>
+                            <p className="mt-0.5 text-xs font-semibold text-[#5F6368]">
+                              Klinik Kesehatan · Sunat Anak &amp; Dewasa
+                            </p>
 
-                            <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
-                              <span className="inline-flex items-center gap-1 font-bold text-[#D97706] tabular-nums">
-                                <Star className="h-4 w-4 fill-[#F59E0B] text-[#F59E0B]" />
+                            {/* Rating & Ulasan Google ala Place Card dengan Logo "G" Berwarna-warni */}
+                            <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-sm">
+                              <span className="font-bold text-[#202124] tabular-nums">
                                 {ratingValue.toFixed(1)}
                               </span>
-                              <span className="text-[#475569] tabular-nums">
-                                ({reviewCount}+ ulasan Google)
+                              <span className="inline-flex items-center gap-0.5" aria-hidden="true">
+                                {Array.from({ length: 5 }).map((_, starIdx) => (
+                                  <Star
+                                    key={starIdx}
+                                    className="h-3.5 w-3.5 fill-[#FBBC04] text-[#FBBC04]"
+                                  />
+                                ))}
+                              </span>
+                              <span className="text-[#5F6368] tabular-nums">
+                                ({reviewCount}+ ulasan)
+                              </span>
+                              <span
+                                className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-[#E2E8F0] bg-white shadow-2xs"
+                                title="Google Maps Reviews"
+                                aria-label="Google"
+                              >
+                                <svg
+                                  viewBox="0 0 24 24"
+                                  className="h-3.5 w-3.5"
+                                  aria-hidden="true"
+                                >
+                                  <path
+                                    fill="#4285F4"
+                                    d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                                  />
+                                  <path
+                                    fill="#34A853"
+                                    d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                                  />
+                                  <path
+                                    fill="#FBBC05"
+                                    d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+                                  />
+                                  <path
+                                    fill="#EA4335"
+                                    d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+                                  />
+                                </svg>
                               </span>
                             </div>
 
-                            <ul className="mt-4 space-y-2.5 text-sm text-[#334155]">
+                            <ul className="mt-4 space-y-2.5 border-t border-[#F1F3F4] pt-3.5 text-sm text-[#3C4043]">
                               <li className="flex items-start gap-2.5">
-                                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#489BE2]" />
-                                <span>{addressText}</span>
+                                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#1A73E8]" />
+                                {/* GANTI LINK INI DENGAN LINK GOOGLE MAPS ASLI CABANG ANDA */}
+                                <a
+                                  href={mapsUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-[#3C4043] hover:text-[#1A73E8] hover:underline transition-colors"
+                                >
+                                  {addressText}
+                                </a>
                               </li>
                               <li className="flex items-center gap-2.5">
                                 <Phone className="h-4 w-4 shrink-0 text-[#16A34A]" />
@@ -942,22 +989,26 @@ export default function App() {
                                 </span>
                               </li>
                               <li className="flex items-center gap-2.5">
-                                <Clock className="h-4 w-4 shrink-0 text-[#F2B029]" />
-                                <span>{branch.operatingHours}</span>
+                                <Clock className="h-4 w-4 shrink-0 text-[#188038]" />
+                                <span>
+                                  <strong className="font-bold text-[#188038]">Buka</strong> ·{' '}
+                                  {branch.operatingHours}
+                                </span>
                               </li>
                             </ul>
                           </div>
                         </div>
 
-                        <div className="px-6 pb-6 pt-2">
+                        <div className="px-5 sm:px-6 pb-6 pt-2">
                           <div className="branch-card-actions border-t border-[#E2E8F0] pt-4">
+                            {/* GANTI LINK INI DENGAN LINK GOOGLE MAPS ASLI CABANG ANDA */}
                             <a
                               href={mapsUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#0F2942] bg-white px-4 py-2.5 text-sm font-bold text-[#0F2942] hover:bg-[#F8FAFC] transition-colors whitespace-nowrap"
+                              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-4 py-2.5 text-sm font-bold text-[#475569] hover:border-[#94A3B8] hover:bg-[#F1F5F9] hover:text-[#0F2942] transition-colors whitespace-nowrap"
                             >
-                              <MapPin className="h-4 w-4" />
+                              <MapPin className="h-4 w-4 shrink-0 text-[#64748B]" />
                               <span>Google Maps</span>
                             </a>
 
@@ -968,7 +1019,7 @@ export default function App() {
                               }
                               className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#22C55E] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#16A34A] transition-colors whitespace-nowrap"
                             >
-                              <MessageCircle className="h-4 w-4" />
+                              <MessageCircle className="h-4 w-4 shrink-0" />
                               <span>Konsultasi</span>
                             </button>
                           </div>
@@ -980,7 +1031,7 @@ export default function App() {
               </div>
             </section>
 
-            {/* PETA INTERAKTIF LOKASI CABANG (TAB SURABAYA, SIDOARJO, BANGKALAN) */}
+            {/* PETA INTERAKTIF LOKASI CABANG (EMBED GOOGLE MAPS IFRAME) */}
             <section
               id="lokasi-peta"
               className="border-t border-[#E2E8F0] bg-white py-14 sm:py-20"
@@ -1032,13 +1083,14 @@ export default function App() {
                   key={activeLocationBranch.id}
                   className="location-panel-fade mt-8 overflow-hidden rounded-3xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 sm:p-6 shadow-[var(--shadow-card)]"
                 >
-                  <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white h-[320px] sm:h-[400px]">
+                  <div className="overflow-hidden rounded-[20px] bg-white shadow-xs">
+                    {/* GANTI SRC IFRAME INI DENGAN KODE EMBED DARI GOOGLE MAPS ANDA */}
                     <iframe
                       title={`Peta ${activeLocationBranch.clinicName}`}
                       src={`https://maps.google.com/maps?q=${encodeURIComponent(
                         activeLocationBranch.mapsQuery
                       )}&t=&z=14&ie=UTF8&iwloc=&output=embed`}
-                      className="h-full w-full border-0"
+                      className="branch-embed-map"
                       loading="lazy"
                       referrerPolicy="no-referrer-when-downgrade"
                       allowFullScreen
