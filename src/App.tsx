@@ -122,13 +122,22 @@ const BERANDA_PRICING_PACKAGES = [
   },
 ] as const;
 
-type PageId = 'beranda' | 'metode' | 'layanan' | 'galeri' | 'cabang' | 'edukasi' | 'kontak';
+type PageId =
+  | 'beranda'
+  | 'metode'
+  | 'layanan'
+  | 'galeri'
+  | 'fasilitas'
+  | 'cabang'
+  | 'edukasi'
+  | 'kontak';
 
 const NAV_LINKS: Array<{ id: PageId; href: string; emoji: string; label: string }> = [
   { id: 'beranda', href: 'index.html', emoji: '🏠', label: 'Beranda' },
   { id: 'metode', href: 'metode.html', emoji: '🩺', label: 'Metode' },
   { id: 'layanan', href: 'layanan.html', emoji: '🧸', label: 'Layanan' },
   { id: 'galeri', href: 'galeri.html', emoji: '📸', label: 'Galeri' },
+  { id: 'fasilitas', href: 'fasilitas.html', emoji: '🎠', label: 'Fasilitas' },
   { id: 'cabang', href: 'cabang.html', emoji: '📍', label: 'Cabang' },
   { id: 'edukasi', href: 'edukasi.html', emoji: '📖', label: 'Edukasi' },
   { id: 'kontak', href: 'kontak.html', emoji: '📞', label: 'Kontak & Reservasi' },
@@ -142,6 +151,7 @@ function detectCurrentPage(): PageId {
       rootPage === 'metode' ||
       rootPage === 'layanan' ||
       rootPage === 'galeri' ||
+      rootPage === 'fasilitas' ||
       rootPage === 'cabang' ||
       rootPage === 'edukasi' ||
       rootPage === 'kontak'
@@ -154,6 +164,7 @@ function detectCurrentPage(): PageId {
     if (pathname.endsWith('metode.html') || pathname.endsWith('/metode')) return 'metode';
     if (pathname.endsWith('layanan.html') || pathname.endsWith('/layanan')) return 'layanan';
     if (pathname.endsWith('galeri.html') || pathname.endsWith('/galeri')) return 'galeri';
+    if (pathname.endsWith('fasilitas.html') || pathname.endsWith('/fasilitas')) return 'fasilitas';
     if (pathname.endsWith('cabang.html') || pathname.endsWith('/cabang')) return 'cabang';
     if (pathname.endsWith('edukasi.html') || pathname.endsWith('/edukasi')) return 'edukasi';
     if (pathname.endsWith('kontak.html') || pathname.endsWith('/kontak')) return 'kontak';
@@ -321,6 +332,154 @@ export default function App() {
         return <Home className="h-6 w-6 text-[#EA580C]" />;
     }
   };
+
+  const renderBranchCardsSection = () => (
+    <section
+      id="cabang-terdekat"
+      className="border-t border-[#E2E8F0]/80 bg-white/35 py-14 sm:py-20"
+    >
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="text-base font-bold text-[#16A34A]">
+            Alamat &amp; Kontak Resmi Cabang
+          </p>
+          <h2 className="typo-h2 mt-2">
+            Temukan <span className="typo-accent-word">Cabang Terdekat</span>
+          </h2>
+          <p className="typo-subheadline mx-auto mt-3">
+            Kunjungi cabang resmi Sunat Nano Circumcision di Surabaya, Sidoarjo, atau Bangkalan
+            dengan fasilitas ruang tindakan ramah anak.
+          </p>
+        </div>
+
+        <div className="branches-grid mt-10">
+          {BRANCH_DIRECTORY.map((branch) => {
+            const liveData = branchesData[branch.id];
+            const ratingValue = liveData?.rating ?? branch.fallbackRating;
+            const reviewCount = liveData?.userRatingCount ?? branch.fallbackReviewCount;
+            const addressText = liveData?.formattedAddress || branch.fallbackAddress;
+            const mapsUrl = liveData?.googleMapsUri || branch.mapsSearchUrl;
+
+            return (
+              <article key={branch.id} className="branch-card">
+                <div>
+                  <div className="aspect-[4/3] w-full overflow-hidden bg-[#E2E8F0]">
+                    <img
+                      src={branch.imageSrc}
+                      alt={branch.imageAlt}
+                      referrerPolicy="no-referrer"
+                      className="branch-card-photo"
+                    />
+                  </div>
+
+                  <div className="p-5 sm:p-6 pb-4">
+                    <h3 className="font-heading text-xl font-bold leading-snug text-[#202124]">
+                      {branch.clinicName}
+                    </h3>
+                    <p className="mt-0.5 text-xs font-semibold text-[#5F6368]">
+                      Klinik Kesehatan · Sunat Anak &amp; Dewasa
+                    </p>
+
+                    {/* Rating & Ulasan Google ala Place Card dengan Logo "G" Berwarna-warni */}
+                    <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-sm">
+                      <span className="font-bold text-[#202124] tabular-nums">
+                        {ratingValue.toFixed(1)}
+                      </span>
+                      <span className="inline-flex items-center gap-0.5" aria-hidden="true">
+                        {Array.from({ length: 5 }).map((_, starIdx) => (
+                          <Star
+                            key={starIdx}
+                            className="h-3.5 w-3.5 fill-[#FBBC04] text-[#FBBC04]"
+                          />
+                        ))}
+                      </span>
+                      <span className="text-[#5F6368] tabular-nums">
+                        ({reviewCount}+ ulasan)
+                      </span>
+                      <span
+                        className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-[#E2E8F0] bg-white shadow-2xs"
+                        title="Google Maps Reviews"
+                        aria-label="Google"
+                      >
+                        <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" aria-hidden="true">
+                          <path
+                            fill="#4285F4"
+                            d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                          />
+                          <path
+                            fill="#34A853"
+                            d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                          />
+                          <path
+                            fill="#FBBC05"
+                            d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+                          />
+                          <path
+                            fill="#EA4335"
+                            d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+                          />
+                        </svg>
+                      </span>
+                    </div>
+
+                    <ul className="mt-4 space-y-2.5 border-t border-[#F1F3F4] pt-3.5 text-sm text-[#3C4043]">
+                      <li className="flex items-start gap-2.5">
+                        <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#1A73E8]" />
+                        <a
+                          href={mapsUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[#3C4043] hover:text-[#1A73E8] hover:underline transition-colors"
+                        >
+                          {addressText}
+                        </a>
+                      </li>
+                      <li className="flex items-center gap-2.5">
+                        <Phone className="h-4 w-4 shrink-0 text-[#16A34A]" />
+                        <span className="font-semibold tabular-nums">
+                          {branch.whatsappDisplay}
+                        </span>
+                      </li>
+                      <li className="flex items-center gap-2.5">
+                        <Clock className="h-4 w-4 shrink-0 text-[#188038]" />
+                        <span>
+                          <strong className="font-bold text-[#188038]">Buka</strong> ·{' '}
+                          {branch.operatingHours}
+                        </span>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+
+                <div className="px-5 sm:px-6 pb-6 pt-2">
+                  <div className="branch-card-actions border-t border-[#E2E8F0] pt-4">
+                    <a
+                      href={mapsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-4 py-2.5 text-sm font-bold text-[#475569] hover:border-[#94A3B8] hover:bg-[#F1F5F9] hover:text-[#0F2942] transition-colors whitespace-nowrap"
+                    >
+                      <MapPin className="h-4 w-4 shrink-0 text-[#64748B]" />
+                      <span>Google Maps</span>
+                    </a>
+
+                    <button
+                      type="button"
+                      onClick={() => openConsultation(`Konsultasi Cabang ${branch.cityLabel}`)}
+                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#22C55E] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#16A34A] transition-colors whitespace-nowrap"
+                    >
+                      <MessageCircle className="h-4 w-4 shrink-0" />
+                      <span>Konsultasi</span>
+                    </button>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
 
   const appShell = (
     <div className="min-h-screen flex flex-col text-[#0F2942]">
@@ -597,7 +756,7 @@ export default function App() {
             {/* SECTION STATISTIK */}
             <section
               aria-label="Statistik Kepercayaan Sunat Nano"
-              className="border-y border-[#E2E8F0] bg-white/90"
+              className="border-y border-[#E2E8F0]/80 bg-white/75 backdrop-blur-xs"
             >
               <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
                 <div className="grid grid-cols-2 gap-6 lg:grid-cols-4 lg:gap-8">
@@ -655,7 +814,7 @@ export default function App() {
             {/* SECTION GALERI FOTO BERJALAN (Auto-Slider Crossfade + Ken Burns) */}
             <section
               aria-label="Galeri Foto Berjalan Sunat Nano"
-              className="border-t border-[#E2E8F0] bg-white/65 py-16 sm:py-24"
+              className="border-t border-[#E2E8F0]/80 bg-white/35 py-16 sm:py-24"
             >
               <div className="mx-auto max-w-6xl px-4 sm:px-6">
                 <div className="mx-auto max-w-2xl text-center">
@@ -687,10 +846,108 @@ export default function App() {
               </div>
             </section>
 
+            {/* SECTION FASILITAS KIDS FRIENDLY (Bento Grid Hook tepat di atas Paket Harga) */}
+            <section
+              id="fasilitas-klinik"
+              className="border-t border-[#E2E8F0]/80 bg-transparent py-16 sm:py-24"
+            >
+              <div className="mx-auto max-w-6xl px-4 sm:px-6">
+                <div className="mx-auto max-w-2xl text-center">
+                  <p className="text-base font-bold text-[#EA580C]">
+                    Fasilitas Kids Friendly &amp; Steril
+                  </p>
+                  <h2 className="typo-h2 mt-2">
+                    Bukan Klinik Biasa, Tapi{' '}
+                    <span className="typo-accent-word">Tempat Bermain yang Aman</span>
+                  </h2>
+                  <p className="typo-subheadline mx-auto mt-3">
+                    Lingkungan klinik dirancang penuh warna dengan arena bermain anak, ruang tunggu
+                    keluarga yang nyaman, serta standar sterilitas medis agar si kecil tetap rileks
+                    dan orang tua tenang.
+                  </p>
+                </div>
+
+                {/* Bento Grid Asimetris (Kiri Besar + Kanan Atas & Bawah) */}
+                <div className="fasilitas-bento-grid mt-10">
+                  {/* Kontainer Utama (Kiri, Ukuran Besar) */}
+                  <div className="fasilitas-bento-card fasilitas-bento-card--main">
+                    <span className="fasilitas-floating-badge">
+                      <Sparkles className="h-3.5 w-3.5" />
+                      <span>100% Kids Friendly &amp; Steril</span>
+                    </span>
+                    {/* GANTI DENGAN FOTO AREA BERMAIN */}
+                    <img
+                      src="/assets/aistudio/WhatsApp_Image_2026-11-26_at_11.27.24_1__cbf582e6.jpeg"
+                      alt="Area bermain anak dengan mandi bola dan mainan aman di Sunat Nano Circumcision"
+                      referrerPolicy="no-referrer"
+                      className="fasilitas-bento-img"
+                    />
+                    <div className="fasilitas-bento-caption">
+                      <p className="font-heading text-lg font-bold text-white">
+                        Area Bermain Anak &amp; Mandi Bola
+                      </p>
+                      <p className="text-xs sm:text-sm text-white/90">
+                        Dilengkapi pagar pengaman &amp; matras empuk ramah balita
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Kontainer Kanan Atas (Foto Resepsionis) */}
+                  <div className="fasilitas-bento-card fasilitas-bento-card--top">
+                    {/* GANTI DENGAN FOTO RESEPSIONIS */}
+                    <img
+                      src="/assets/aistudio/WhatsApp_Image_2026-11-26_at_11.27.24_2__2128d973.jpeg"
+                      alt="Meja resepsionis ramah anak Klinik Sunat Nano Circumcision"
+                      referrerPolicy="no-referrer"
+                      className="fasilitas-bento-img"
+                    />
+                    <div className="fasilitas-bento-caption">
+                      <p className="font-heading text-base font-bold text-white">
+                        Resepsionis Ramah Anak
+                      </p>
+                      <p className="text-xs text-white/90">
+                        Sambutan hangat &amp; registrasi nyaman tanpa antre lama
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Kontainer Kanan Bawah (Foto Ruang Tunggu) */}
+                  <div className="fasilitas-bento-card fasilitas-bento-card--bottom">
+                    {/* GANTI DENGAN FOTO RUANG TUNGGU */}
+                    <img
+                      src="/assets/aistudio/WhatsApp_Image_2026-11-26_at_11.27.23_66b9f533.jpeg"
+                      alt="Ruang tunggu nyaman dengan mural kartun ceria di Klinik Sunat Nano"
+                      referrerPolicy="no-referrer"
+                      className="fasilitas-bento-img"
+                    />
+                    <div className="fasilitas-bento-caption">
+                      <p className="font-heading text-base font-bold text-white">
+                        Ruang Tunggu Nyaman &amp; Ceria
+                      </p>
+                      <p className="text-xs text-white/90">
+                        Sofa empuk ber-AC dengan mural ceria untuk keluarga
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Tombol CTA Section */}
+                <div className="mt-10 text-center">
+                  <a
+                    href="fasilitas.html"
+                    className="typo-cta inline-flex min-h-[50px] items-center justify-center gap-2.5 rounded-2xl bg-[#489BE2] px-8 py-3.5 text-base text-white shadow-md hover:bg-[#3182CE] transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#489BE2]"
+                  >
+                    <span>Lihat Semua Fasilitas</span>
+                    <ArrowRight className="h-5 w-5" />
+                  </a>
+                </div>
+              </div>
+            </section>
+
             {/* SECTION PAKET HARGA: PILIHAN PAKET KHITAN NYAMAN */}
             <section
               id="pilihan-paket"
-              className="border-t border-[#DCE8F5] bg-[#EBF5FD]/40 py-16 sm:py-24"
+              className="border-t border-[#DCE8F5]/80 bg-white/30 py-16 sm:py-24"
             >
               <div className="mx-auto max-w-6xl px-4 sm:px-6">
                 <div className="mx-auto max-w-2xl text-center">
@@ -759,7 +1016,7 @@ export default function App() {
             {/* SECTION 2 (TEASER): LAYANAN SUNAT SESUAI USIA */}
             <section
               id="cuplikan-layanan"
-              className="border-t border-[#E2E8F0] bg-white/70 py-16 sm:py-24"
+              className="border-t border-[#E2E8F0]/80 bg-transparent py-16 sm:py-24"
             >
               <div className="mx-auto max-w-6xl px-4 sm:px-6">
                 <div className="mx-auto max-w-2xl text-center">
@@ -831,6 +1088,9 @@ export default function App() {
                 </div>
               </div>
             </section>
+
+            {/* KARTU CABANG TERDEKAT (3 KOLOM, KONTEN MENU CABANG DI BERANDA) */}
+            {renderBranchCardsSection()}
           </>
         )}
 
@@ -877,164 +1137,12 @@ export default function App() {
             </section>
 
             {/* KARTU CABANG TERDEKAT (3 KOLOM) */}
-            <section
-              id="cabang-terdekat"
-              className="border-t border-[#E2E8F0] bg-[#F8FAFC] py-14 sm:py-20"
-            >
-              <div className="mx-auto max-w-6xl px-4 sm:px-6">
-                <div className="mx-auto max-w-2xl text-center">
-                  <p className="text-base font-bold text-[#16A34A]">
-                    Alamat &amp; Kontak Resmi Cabang
-                  </p>
-                  <h2 className="typo-h2 mt-2">
-                    Temukan <span className="typo-accent-word">Cabang Terdekat</span>
-                  </h2>
-                  <p className="typo-subheadline mx-auto mt-3">
-                    Kunjungi cabang resmi Sunat Nano Circumcision di Surabaya, Sidoarjo, atau
-                    Bangkalan dengan fasilitas ruang tindakan ramah anak.
-                  </p>
-                </div>
-
-                <div className="branches-grid mt-10">
-                  {BRANCH_DIRECTORY.map((branch) => {
-                    const liveData = branchesData[branch.id];
-                    const ratingValue = liveData?.rating ?? branch.fallbackRating;
-                    const reviewCount = liveData?.userRatingCount ?? branch.fallbackReviewCount;
-                    const addressText = liveData?.formattedAddress || branch.fallbackAddress;
-                    const mapsUrl = liveData?.googleMapsUri || branch.mapsSearchUrl;
-
-                    return (
-                      <article key={branch.id} className="branch-card">
-                        <div>
-                          <div className="aspect-[4/3] w-full overflow-hidden bg-[#E2E8F0]">
-                            <img
-                              src={branch.imageSrc}
-                              alt={branch.imageAlt}
-                              referrerPolicy="no-referrer"
-                              className="branch-card-photo"
-                            />
-                          </div>
-
-                          <div className="p-5 sm:p-6 pb-4">
-                            <h3 className="font-heading text-xl font-bold leading-snug text-[#202124]">
-                              {branch.clinicName}
-                            </h3>
-                            <p className="mt-0.5 text-xs font-semibold text-[#5F6368]">
-                              Klinik Kesehatan · Sunat Anak &amp; Dewasa
-                            </p>
-
-                            {/* Rating & Ulasan Google ala Place Card dengan Logo "G" Berwarna-warni */}
-                            <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-sm">
-                              <span className="font-bold text-[#202124] tabular-nums">
-                                {ratingValue.toFixed(1)}
-                              </span>
-                              <span className="inline-flex items-center gap-0.5" aria-hidden="true">
-                                {Array.from({ length: 5 }).map((_, starIdx) => (
-                                  <Star
-                                    key={starIdx}
-                                    className="h-3.5 w-3.5 fill-[#FBBC04] text-[#FBBC04]"
-                                  />
-                                ))}
-                              </span>
-                              <span className="text-[#5F6368] tabular-nums">
-                                ({reviewCount}+ ulasan)
-                              </span>
-                              <span
-                                className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-[#E2E8F0] bg-white shadow-2xs"
-                                title="Google Maps Reviews"
-                                aria-label="Google"
-                              >
-                                <svg
-                                  viewBox="0 0 24 24"
-                                  className="h-3.5 w-3.5"
-                                  aria-hidden="true"
-                                >
-                                  <path
-                                    fill="#4285F4"
-                                    d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                                  />
-                                  <path
-                                    fill="#34A853"
-                                    d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                                  />
-                                  <path
-                                    fill="#FBBC05"
-                                    d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
-                                  />
-                                  <path
-                                    fill="#EA4335"
-                                    d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
-                                  />
-                                </svg>
-                              </span>
-                            </div>
-
-                            <ul className="mt-4 space-y-2.5 border-t border-[#F1F3F4] pt-3.5 text-sm text-[#3C4043]">
-                              <li className="flex items-start gap-2.5">
-                                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#1A73E8]" />
-                                {/* GANTI LINK INI DENGAN LINK GOOGLE MAPS ASLI CABANG ANDA */}
-                                <a
-                                  href={mapsUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="text-[#3C4043] hover:text-[#1A73E8] hover:underline transition-colors"
-                                >
-                                  {addressText}
-                                </a>
-                              </li>
-                              <li className="flex items-center gap-2.5">
-                                <Phone className="h-4 w-4 shrink-0 text-[#16A34A]" />
-                                <span className="font-semibold tabular-nums">
-                                  {branch.whatsappDisplay}
-                                </span>
-                              </li>
-                              <li className="flex items-center gap-2.5">
-                                <Clock className="h-4 w-4 shrink-0 text-[#188038]" />
-                                <span>
-                                  <strong className="font-bold text-[#188038]">Buka</strong> ·{' '}
-                                  {branch.operatingHours}
-                                </span>
-                              </li>
-                            </ul>
-                          </div>
-                        </div>
-
-                        <div className="px-5 sm:px-6 pb-6 pt-2">
-                          <div className="branch-card-actions border-t border-[#E2E8F0] pt-4">
-                            {/* GANTI LINK INI DENGAN LINK GOOGLE MAPS ASLI CABANG ANDA */}
-                            <a
-                              href={mapsUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-4 py-2.5 text-sm font-bold text-[#475569] hover:border-[#94A3B8] hover:bg-[#F1F5F9] hover:text-[#0F2942] transition-colors whitespace-nowrap"
-                            >
-                              <MapPin className="h-4 w-4 shrink-0 text-[#64748B]" />
-                              <span>Google Maps</span>
-                            </a>
-
-                            <button
-                              type="button"
-                              onClick={() =>
-                                openConsultation(`Konsultasi Cabang ${branch.cityLabel}`)
-                              }
-                              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#22C55E] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#16A34A] transition-colors whitespace-nowrap"
-                            >
-                              <MessageCircle className="h-4 w-4 shrink-0" />
-                              <span>Konsultasi</span>
-                            </button>
-                          </div>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
-              </div>
-            </section>
+            {renderBranchCardsSection()}
 
             {/* PETA INTERAKTIF LOKASI CABANG (EMBED GOOGLE MAPS IFRAME) */}
             <section
               id="lokasi-peta"
-              className="border-t border-[#E2E8F0] bg-white py-14 sm:py-20"
+              className="border-t border-[#E2E8F0]/80 bg-white/45 py-14 sm:py-20"
             >
               <div className="mx-auto max-w-6xl px-4 sm:px-6">
                 <div className="mx-auto max-w-2xl text-center">
@@ -2016,6 +2124,180 @@ export default function App() {
               </div>
             </div>
           </section>
+        )}
+
+        {/* HALAMAN FASILITAS KLINIK (fasilitas.html) */}
+        {currentPage === 'fasilitas' && (
+          <>
+            {/* 1. HERO SECTION KECIL */}
+            <section className="relative overflow-hidden bg-transparent pt-28 pb-10 sm:pt-32 sm:pb-14">
+              <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
+                <span className="inline-flex items-center gap-2 rounded-full border border-[#FDE68A] bg-[#FFFBEB] px-4 py-1 text-xs sm:text-sm font-bold text-[#B45309]">
+                  🎠 100% Kids Friendly &amp; Steril
+                </span>
+                <h1 className="typo-h1 mt-4">
+                  Fasilitas Modern{' '}
+                  <span className="typo-accent-word">Sunat Nano</span>
+                </h1>
+                <p className="typo-subheadline mx-auto mt-3">
+                  Kenyamanan dan keamanan buah hati adalah prioritas kami.
+                </p>
+              </div>
+            </section>
+
+            {/* 2. GALERI FOTO (MASONRY GRID 4 FOTO BERVARIASI) */}
+            <section className="border-t border-[#E2E8F0]/80 bg-white/35 py-12 sm:py-16">
+              <div className="mx-auto max-w-6xl px-4 sm:px-6">
+                <div className="fasilitas-masonry-grid">
+                  {/* Foto 1: Area Bermain Anak (Memanjang) */}
+                  <figure className="fasilitas-masonry-card fasilitas-masonry-card--tall">
+                    <img
+                      src="/assets/aistudio/WhatsApp_Image_2026-11-26_at_11.27.24_1__cbf582e6.jpeg"
+                      alt="Area Bermain Anak (Playground) Sunat Nano"
+                      referrerPolicy="no-referrer"
+                      className="fasilitas-masonry-img"
+                    />
+                    <figcaption className="fasilitas-bento-caption">
+                      <p className="font-heading text-lg font-bold text-white">
+                        Area Bermain Anak (Playground)
+                      </p>
+                      <p className="text-xs sm:text-sm text-white/90">
+                        Mandi bola, matras empuk &amp; mainan ramah balita
+                      </p>
+                    </figcaption>
+                  </figure>
+
+                  {/* Foto 2: Meja Resepsionis (Kotak) */}
+                  <figure className="fasilitas-masonry-card fasilitas-masonry-card--square">
+                    <img
+                      src="/assets/aistudio/WhatsApp_Image_2026-11-26_at_11.27.24_2__2128d973.jpeg"
+                      alt="Meja Resepsionis yang Ramah Sunat Nano"
+                      referrerPolicy="no-referrer"
+                      className="fasilitas-masonry-img"
+                    />
+                    <figcaption className="fasilitas-bento-caption">
+                      <p className="font-heading text-base font-bold text-white">
+                        Meja Resepsionis yang Ramah
+                      </p>
+                      <p className="text-xs text-white/90">
+                        Sambutan hangat &amp; pendaftaran cepat tanpa antre lama
+                      </p>
+                    </figcaption>
+                  </figure>
+
+                  {/* Foto 3: Eksterior Klinik Tampak Depan (Memanjang) */}
+                  <figure className="fasilitas-masonry-card fasilitas-masonry-card--tall">
+                    <img
+                      src="/assets/aistudio/WhatsApp_Image_2026-11-26_at_11.27.21_9e07ccb1.jpeg"
+                      alt="Eksterior Klinik Tampak Depan Sunat Nano"
+                      referrerPolicy="no-referrer"
+                      className="fasilitas-masonry-img"
+                    />
+                    <figcaption className="fasilitas-bento-caption">
+                      <p className="font-heading text-lg font-bold text-white">
+                        Eksterior Klinik (Tampak Depan)
+                      </p>
+                      <p className="text-xs sm:text-sm text-white/90">
+                        Lokasi strategis dengan papan nama jelas &amp; akses parkir mudah
+                      </p>
+                    </figcaption>
+                  </figure>
+
+                  {/* Foto 4: Ruang Tunggu yang Nyaman (Kotak) */}
+                  <figure className="fasilitas-masonry-card fasilitas-masonry-card--square">
+                    <img
+                      src="/assets/aistudio/WhatsApp_Image_2026-11-26_at_11.27.23_66b9f533.jpeg"
+                      alt="Ruang Tunggu yang Nyaman Sunat Nano"
+                      referrerPolicy="no-referrer"
+                      className="fasilitas-masonry-img"
+                    />
+                    <figcaption className="fasilitas-bento-caption">
+                      <p className="font-heading text-base font-bold text-white">
+                        Ruang Tunggu yang Nyaman
+                      </p>
+                      <p className="text-xs text-white/90">
+                        Bersih, ber-AC, dan penuh mural ceria untuk keluarga
+                      </p>
+                    </figcaption>
+                  </figure>
+                </div>
+              </div>
+            </section>
+
+            {/* 3. BAGIAN KEUNGGULAN (3 KARTU IKON + TEKS) */}
+            <section className="border-t border-[#E2E8F0]/80 bg-transparent py-12 sm:py-16">
+              <div className="mx-auto max-w-6xl px-4 sm:px-6">
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+                  <article className="rounded-3xl border border-[#BFDBFE] bg-white p-7 text-center shadow-[var(--shadow-card)] transition-transform duration-200 hover:-translate-y-1">
+                    <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EBF5FD] text-3xl">
+                      🎮
+                    </div>
+                    <h2 className="mt-4 font-heading text-xl font-bold text-[#0F2942]">
+                      Area Bermain Luas
+                    </h2>
+                    <p className="mt-2 text-sm sm:text-base leading-relaxed text-[#475569]">
+                      Anak bisa main PS, mainan, atau balok sehingga suasana tetap ceria dan bebas
+                      rasa takut.
+                    </p>
+                  </article>
+
+                  <article className="rounded-3xl border border-[#FDE68A] bg-white p-7 text-center shadow-[var(--shadow-card)] transition-transform duration-200 hover:-translate-y-1">
+                    <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FFFBEB] text-3xl">
+                      🛋️
+                    </div>
+                    <h2 className="mt-4 font-heading text-xl font-bold text-[#0F2942]">
+                      Ruang Tunggu Nyaman
+                    </h2>
+                    <p className="mt-2 text-sm sm:text-base leading-relaxed text-[#475569]">
+                      Aman, bersih, dan ada AC agar Ayah, Bunda, dan buah hati merasa betah seperti
+                      di rumah.
+                    </p>
+                  </article>
+
+                  <article className="rounded-3xl border border-[#FDBA74] bg-white p-7 text-center shadow-[var(--shadow-card)] transition-transform duration-200 hover:-translate-y-1">
+                    <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FFF7ED] text-3xl">
+                      🚗
+                    </div>
+                    <h2 className="mt-4 font-heading text-xl font-bold text-[#0F2942]">
+                      Akses Mudah
+                    </h2>
+                    <p className="mt-2 text-sm sm:text-base leading-relaxed text-[#475569]">
+                      Lokasi strategis dan parkir luas sehingga kunjungan keluarga ke klinik jauh
+                      lebih praktis.
+                    </p>
+                  </article>
+                </div>
+              </div>
+            </section>
+
+            {/* 4. CTA BANNER: JADWALKAN KUNJUNGAN ANDA */}
+            <section className="border-t border-[#E2E8F0]/80 bg-white/45 py-12 sm:py-16">
+              <div className="mx-auto max-w-5xl px-4 sm:px-6">
+                <div className="flex flex-col items-center justify-between gap-6 rounded-3xl border border-[#BFDBFE] bg-gradient-to-r from-[#EBF5FD] via-[#FFFBEB] to-[#FFF7ED] p-8 text-center shadow-sm md:flex-row md:text-left sm:p-10">
+                  <div className="max-w-xl">
+                    <h2 className="font-heading text-2xl sm:text-3xl font-bold text-[#0F2942]">
+                      Jadwalkan Kunjungan Anda
+                    </h2>
+                    <p className="mt-2 text-sm sm:text-base text-[#475569]">
+                      Konsultasikan kebutuhan khitan si kecil atau jadwalkan survei fasilitas klinik
+                      bersama admin kami.
+                    </p>
+                  </div>
+                  <a
+                    href={buildWhatsAppLink(
+                      'Halo Admin Sunat Nano, saya ingin menjadwalkan kunjungan dan melihat fasilitas klinik.'
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[50px] shrink-0 items-center justify-center gap-2.5 rounded-2xl bg-[#22C55E] px-7 py-3.5 font-heading text-base font-bold text-white shadow-md hover:bg-[#16A34A] transition-colors whitespace-nowrap"
+                  >
+                    <MessageCircle className="h-5 w-5" />
+                    <span>Hubungi via WhatsApp</span>
+                  </a>
+                </div>
+              </div>
+            </section>
+          </>
         )}
       </main>
 

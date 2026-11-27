@@ -56,6 +56,7 @@ export default defineConfig(() => {
           layanan: path.resolve(__dirname, 'layanan.html'),
           cabang: path.resolve(__dirname, 'cabang.html'),
           edukasi: path.resolve(__dirname, 'edukasi.html'),
+          fasilitas: path.resolve(__dirname, 'fasilitas.html'),
           galeri: path.resolve(__dirname, 'galeri.html'),
           kontak: path.resolve(__dirname, 'kontak.html'),
         },

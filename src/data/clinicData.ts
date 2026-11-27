@@ -500,7 +500,7 @@ export const BRANCH_DIRECTORY: BranchDirectoryItem[] = [
     id: 'surabaya',
     cityLabel: 'Surabaya',
     clinicName: 'Sunat Nano Circumcision Surabaya',
-    imageSrc: '/assets/aistudio/Surabaya_39eb82af.jpeg',
+    imageSrc: '/assets/aistudio/WhatsApp_Image_2026-11-26_at_11.26.26_5597b2e2.jpeg',
     imageAlt: 'Gedung Klinik Sunat Nano Circumcision Cabang Surabaya',
     fallbackRating: 5.0,
     fallbackReviewCount: 145,
@@ -599,6 +599,81 @@ export const PARENT_EDUCATION_ARTICLES: ParentEducationArticle[] = [
     description:
       'Pendekatan khusus oleh dokter berpengalaman agar anak bertubuh gemuk maupun ABK tetap mendapatkan tindakan aman tanpa harus diet ketat dulu.',
     topicPrompt: 'Artikel: Sunat Khusus Anak Gemuk & ABK',
+  },
+];
+
+export interface ClinicFacilityItem {
+  id: string;
+  badge: string;
+  title: string;
+  description: string;
+  src: string;
+  alt: string;
+}
+
+export const CLINIC_FACILITIES: ClinicFacilityItem[] = [
+  {
+    id: 'playground',
+    badge: 'Kids Friendly',
+    title: 'Area Bermain Anak & Mandi Bola',
+    description:
+      'Dilengkapi pagar pengaman, matras empuk, mainan mobil-mobilan, dan mandi bola agar anak merasa seperti sedang bermain, bukan berobat.',
+    src: '/assets/aistudio/WhatsApp_Image_2026-11-26_at_11.27.24_1__cbf582e6.jpeg',
+    alt: 'Area bermain anak penuh warna dengan mandi bola, mainan mobil, dan matras aman di Sunat Nano',
+  },
+  {
+    id: 'resepsionis',
+    badge: 'Layanan Ramah',
+    title: 'Meja Resepsionis Ramah Anak',
+    description:
+      'Tim front-office kami menyambut Ayah, Bunda, dan si kecil dengan hangat, proses registrasi cepat, serta pendampingan informasi yang jelas.',
+    src: '/assets/aistudio/WhatsApp_Image_2026-11-26_at_11.27.24_2__2128d973.jpeg',
+    alt: 'Meja resepsionis Sunat Nano Circumcision dengan petugas ramah menyambut pasien',
+  },
+  {
+    id: 'ruang-tunggu',
+    badge: 'Nyaman & Ceria',
+    title: 'Ruang Tunggu Keluarga Bermural Kartun',
+    description:
+      'Sofa dan bangku empuk ber-AC dengan mural karakter ceria serta dispenser air minum gratis agar seluruh keluarga tetap santai.',
+    src: '/assets/aistudio/WhatsApp_Image_2026-11-26_at_11.27.23_66b9f533.jpeg',
+    alt: 'Ruang tunggu nyaman dengan mural karakter hewan ceria dan kursi empuk di Sunat Nano',
+  },
+  {
+    id: 'laktasi',
+    badge: 'Ramah Ibu & Bayi',
+    title: 'Ruang Laktasi Privat & Bersih',
+    description:
+      'Tersedia ruangan khusus menyusui yang tenang, bersih, dan tertutup bagi Bunda yang membawa bayi atau balita.',
+    src: '/assets/aistudio/WhatsApp_Image_2026-11-26_at_11.27.09_ca49e73e.jpeg',
+    alt: 'Pintu Ruang Laktasi bersih dan privat di Klinik Sunat Nano Circumcision',
+  },
+  {
+    id: 'lorong-luas',
+    badge: 'Interior Luas',
+    title: 'Lobi & Area Bermain Terintegrasi',
+    description:
+      'Tata ruang lapang dengan pencahayaan terang dan alur kunjungan nyaman antara ruang tunggu, area main anak, dan ruang tindakan.',
+    src: '/assets/aistudio/WhatsApp_Image_2026-11-26_at_11.27.21_1__117607fd.jpeg',
+    alt: 'Interior lobi luas Sunat Nano yang menyatukan ruang tunggu, resepsionis, dan playground anak',
+  },
+  {
+    id: 'gedung-klinik',
+    badge: 'Akses Mudah',
+    title: 'Tampak Depan Klinik & Parkir Mudah',
+    description:
+      'Lokasi ruko strategis yang mudah dikenali dengan papan nama Sunat Nano yang jelas dan area parkir kendaraan keluarga.',
+    src: '/assets/aistudio/WhatsApp_Image_2026-11-26_at_11.27.21_9e07ccb1.jpeg',
+    alt: 'Tampak depan gedung ruko Klinik Sunat Nano Circumcision',
+  },
+  {
+    id: 'steril-ipal',
+    badge: 'Standar Medis & IPAL',
+    title: 'Klinik Resmi Berizin & Sistem IPAL Steril',
+    description:
+      'Memiliki izin praktik dokter resmi IDI, aturan lepas alas kaki demi kebersihan lantai, serta instalasi pengolahan limbah medis (IPAL) terstandar.',
+    src: '/assets/aistudio/WhatsApp_Image_2026-11-26_at_11.27.22_36d750f9.jpeg',
+    alt: 'Pintu masuk klinik Sunat Nano dengan izin praktik dokter resmi dan sistem IPAL steril',
   },
 ];
 
