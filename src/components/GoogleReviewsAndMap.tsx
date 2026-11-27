@@ -10,6 +10,7 @@ import {
   useMapsLibrary,
 } from '@vis.gl/react-google-maps';
 import {
+  CalendarCheck,
   ExternalLink,
   Home,
   Loader2,
@@ -314,14 +315,13 @@ export const GoogleReviewsSection: React.FC<GoogleReviewsSectionProps> = ({
               <span>Buka Profil Google</span>
               <ExternalLink className="h-3.5 w-3.5" />
             </a>
-            <button
-              type="button"
-              onClick={() => onConsult(`Konsultasi Cabang ${activeBranch.cityLabel}`)}
+            <a
+              href={`kontak.html?cabang=${encodeURIComponent(activeBranch.cityLabel)}`}
               className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl bg-[#489BE2] px-4 py-2 text-xs font-bold text-white hover:bg-[#3182CE] transition-colors whitespace-nowrap shrink-0"
             >
-              <MessageCircle className="h-3.5 w-3.5" />
-              <span>Konsultasi Cabang Ini</span>
-            </button>
+              <CalendarCheck className="h-3.5 w-3.5" />
+              <span>Reservasi Cabang Ini</span>
+            </a>
           </div>
         </div>
 

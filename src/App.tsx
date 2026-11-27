@@ -6,6 +6,7 @@ import {
   Award,
   Baby,
   BookOpen,
+  CalendarCheck,
   Check,
   CheckCircle2,
   Clock,
@@ -205,9 +206,43 @@ export default function App() {
   const [resParentName, setResParentName] = useState('');
   const [resPatientName, setResPatientName] = useState('');
   const [resPatientAge, setResPatientAge] = useState('');
-  const [resBranch, setResBranch] = useState<BranchDirectoryItem['cityLabel']>('Surabaya');
-  const [resService, setResService] = useState('Glanpro Bipolar pensealer VIP (Rp 2.700.000)');
-  const [resMessage, setResMessage] = useState('');
+  const [resBranch, setResBranch] = useState<BranchDirectoryItem['cityLabel']>(() => {
+    if (typeof window !== 'undefined') {
+      const cabangParam = new URLSearchParams(window.location.search).get('cabang');
+      if (cabangParam === 'Surabaya' || cabangParam === 'Sidoarjo' || cabangParam === 'Bangkalan') {
+        return cabangParam;
+      }
+    }
+    return 'Surabaya';
+  });
+  const [resService, setResService] = useState(() => {
+    if (typeof window !== 'undefined') {
+      const layananParam = new URLSearchParams(window.location.search).get('layanan')?.toLowerCase();
+      if (layananParam) {
+        if (layananParam.includes('klamp') || layananParam.includes('klemp')) {
+          return 'Nano Klemp (Rp 1.900.000)';
+        }
+        if (layananParam.includes('bipolar') || layananParam.includes('vip')) {
+          return 'Glanpro Bipolar pensealer VIP (Rp 2.700.000)';
+        }
+        if (layananParam.includes('bayi')) return 'Sunat Bayi';
+        if (layananParam.includes('dewasa') || layananParam.includes('remaja')) {
+          return 'Sunat Remaja & Dewasa';
+        }
+        if (layananParam.includes('home')) return 'Layanan Home Visit';
+      }
+    }
+    return 'Glanpro Bipolar pensealer VIP (Rp 2.700.000)';
+  });
+  const [resMessage, setResMessage] = useState(() => {
+    if (typeof window !== 'undefined') {
+      const layananParam = new URLSearchParams(window.location.search).get('layanan');
+      if (layananParam) {
+        return `Saya ingin menjadwalkan reservasi untuk paket/layanan: ${layananParam}`;
+      }
+    }
+    return '';
+  });
   const [resFormError, setResFormError] = useState<string | null>(null);
   const [resSubmittedUrl, setResSubmittedUrl] = useState<string | null>(null);
 
@@ -669,14 +704,13 @@ export default function App() {
                     </p>
 
                     <div className="hero-cta-group fade-in-up fade-delay-3 mt-8 flex flex-wrap items-center gap-4">
-                      <button
-                        type="button"
-                        onClick={() => openConsultation()}
+                      <a
+                        href="kontak.html"
                         className="typo-cta inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-2xl bg-[#489BE2] px-7 py-3.5 text-base text-white shadow-md hover:bg-[#3182CE] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#489BE2]"
                       >
-                        <MessageCircle className="h-5 w-5" />
-                        <span>Konsultasi Gratis</span>
-                      </button>
+                        <CalendarCheck className="h-5 w-5" />
+                        <span>Reservasi Sekarang</span>
+                      </a>
 
                       <a
                         href="layanan.html"
@@ -1124,14 +1158,13 @@ export default function App() {
                     </p>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => openConsultation('Tanya Lokasi & Jadwal Cabang Sunat Nano')}
+                  <a
+                    href="kontak.html"
                     className="typo-cta inline-flex min-h-[46px] items-center justify-center gap-2 rounded-2xl bg-[#489BE2] px-6 py-3 text-sm sm:text-base text-white shadow-sm hover:bg-[#3182CE] transition-colors whitespace-nowrap shrink-0 self-start lg:self-auto"
                   >
-                    <MessageCircle className="h-4 w-4" />
-                    <span>Konsultasi Gratis</span>
-                  </button>
+                    <CalendarCheck className="h-4 w-4" />
+                    <span>Reservasi Cabang</span>
+                  </a>
                 </div>
               </div>
             </section>
@@ -1312,14 +1345,13 @@ export default function App() {
                   </p>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => openConsultation('Tanya Edukasi & Persiapan Sunat Anak')}
+                <a
+                  href="kontak.html"
                   className="typo-cta inline-flex min-h-[46px] items-center justify-center gap-2 rounded-2xl bg-[#489BE2] px-6 py-3 text-sm sm:text-base text-white shadow-sm hover:bg-[#3182CE] transition-colors whitespace-nowrap shrink-0 self-start lg:self-auto"
                 >
-                  <MessageCircle className="h-4 w-4" />
-                  <span>Konsultasi Gratis</span>
-                </button>
+                  <CalendarCheck className="h-4 w-4" />
+                  <span>Reservasi Sekarang</span>
+                </a>
               </div>
 
               <div className="education-grid mt-10">
@@ -1884,22 +1916,19 @@ export default function App() {
                         </div>
 
                         <div className="mt-6 pt-2">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              openConsultation(
-                                `${pkg.name} - ${activeCategoryMeta?.label ?? ''} (${price})`
-                              )
-                            }
+                          <a
+                            href={`kontak.html?layanan=${encodeURIComponent(
+                              `${pkg.name} - ${activeCategoryMeta?.label ?? ''} (${price})`
+                            )}`}
                             className={`inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold transition-colors ${
                               isFavorite
                                 ? 'bg-[#489BE2] text-white hover:bg-[#3182CE]'
                                 : 'bg-white border border-[#FDBA74] text-[#EA580C] hover:bg-[#FFF7ED]'
                             }`}
                           >
-                            <MessageCircle className="h-4 w-4" />
-                            <span>Konsultasi Paket Ini</span>
-                          </button>
+                            <CalendarCheck className="h-4 w-4" />
+                            <span>Reservasi Paket Ini</span>
+                          </a>
                         </div>
                       </div>
                     );
@@ -1956,14 +1985,13 @@ export default function App() {
                   </p>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => openConsultation('Tanya Rekomendasi Layanan Sunat')}
+                <a
+                  href="kontak.html"
                   className="typo-cta inline-flex min-h-[46px] items-center justify-center gap-2 rounded-2xl bg-[#489BE2] px-6 py-3 text-sm sm:text-base text-white shadow-sm hover:bg-[#3182CE] transition-colors whitespace-nowrap shrink-0 self-start lg:self-auto"
                 >
-                  <MessageCircle className="h-4 w-4" />
-                  <span>Konsultasi Gratis</span>
-                </button>
+                  <CalendarCheck className="h-4 w-4" />
+                  <span>Reservasi Layanan</span>
+                </a>
               </div>
 
               <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -2063,14 +2091,13 @@ export default function App() {
                   </p>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => openConsultation('Tanya Jadwal Kunjungan Klinik')}
+                <a
+                  href="kontak.html"
                   className="typo-cta inline-flex min-h-[46px] items-center justify-center gap-2 rounded-2xl bg-[#489BE2] px-6 py-3 text-sm sm:text-base text-white shadow-sm hover:bg-[#3182CE] transition-colors whitespace-nowrap shrink-0 self-start lg:self-auto"
                 >
-                  <MessageCircle className="h-4 w-4" />
-                  <span>Konsultasi Gratis</span>
-                </button>
+                  <CalendarCheck className="h-4 w-4" />
+                  <span>Reservasi Kunjungan</span>
+                </a>
               </div>
 
               {/* Grid / Masonry Foto Keluarga & Anak */}
@@ -2333,14 +2360,13 @@ export default function App() {
                 jarum suntik, dan pendampingan dokter yang ramah anak.
               </p>
 
-              <button
-                type="button"
-                onClick={() => openConsultation()}
+              <a
+                href="kontak.html"
                 className="typo-cta mt-6 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-2xl bg-[#489BE2] px-5 py-2.5 text-sm text-white hover:bg-[#3182CE] transition-colors"
               >
-                <MessageCircle className="h-4 w-4" />
-                <span>Konsultasi Gratis</span>
-              </button>
+                <CalendarCheck className="h-4 w-4" />
+                <span>Reservasi Jadwal</span>
+              </a>
             </div>
 
             {/* Menu Links */}
