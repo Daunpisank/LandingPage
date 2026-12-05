@@ -503,13 +503,13 @@ export const BRANCH_DIRECTORY: BranchDirectoryItem[] = [
     imageSrc: '/assets/aistudio/WhatsApp_Image_2026-11-26_at_11.26.26_5597b2e2.jpeg',
     imageAlt: 'Gedung Klinik Sunat Nano Circumcision Cabang Surabaya',
     fallbackRating: 5.0,
-    fallbackReviewCount: 145,
-    fallbackAddress: 'Jl. Manyar Kertoarjo No. 45, Kec. Gubeng, Kota Surabaya, Jawa Timur',
+    fallbackReviewCount: 107,
+    fallbackAddress: 'PJWF+5GF, Babat Jerawat, Kec. Pakal, Surabaya, Jawa Timur 60196',
     whatsappDisplay: '0852-3695-9788',
     operatingHours: 'Setiap Hari · 08.00 – 20.00 WIB',
-    mapsQuery: 'Sunat Nano Circumcision Surabaya, Jl. Manyar Kertoarjo No. 45, Surabaya',
+    mapsQuery: 'Sunat Nano Circumcision Surabaya, Babat Jerawat, Kec. Pakal, Surabaya',
     mapsSearchUrl:
-      'https://www.google.com/maps/search/?api=1&query=Sunat+Nano+Circumcision+Surabaya+Jl.+Manyar+Kertoarjo+No.+45+Kota+Surabaya+Jawa+Timur',
+      'https://www.google.com/maps/search/?api=1&query=Sunat+Nano+Circumcision+Surabaya+Babat+Jerawat+Kec.+Pakal+Surabaya+60196',
   },
   {
     id: 'sidoarjo',
@@ -518,13 +518,15 @@ export const BRANCH_DIRECTORY: BranchDirectoryItem[] = [
     imageSrc: '/assets/aistudio/sidoarjo_841081e4.jpg',
     imageAlt: 'Gedung Klinik Sunat Nano Circumcision Cabang Sidoarjo',
     fallbackRating: 5.0,
-    fallbackReviewCount: 118,
-    fallbackAddress: 'Jl. Raya Ponti No. 18, Kec. Sidoarjo, Kabupaten Sidoarjo, Jawa Timur',
+    fallbackReviewCount: 219,
+    fallbackAddress:
+      'Ruko, Jl. Citra Harmoni Jalan Kletek No.19 Blok TA, Troboso, Trosobo, Kec. Taman, Kabupaten Sidoarjo, Jawa Timur 61257',
     whatsappDisplay: '0852-3695-9788',
     operatingHours: 'Setiap Hari · 08.00 – 20.00 WIB',
-    mapsQuery: 'Sunat Nano Circumcision Sidoarjo, Jl. Raya Ponti No. 18, Sidoarjo',
+    mapsQuery:
+      'Sunat Nano Circumcision Sidoarjo, Ruko Citra Harmoni Jl. Kletek No.19 Blok TA, Taman, Sidoarjo',
     mapsSearchUrl:
-      'https://www.google.com/maps/search/?api=1&query=Sunat+Nano+Circumcision+Sidoarjo+Jl.+Raya+Ponti+No.+18+Kabupaten+Sidoarjo+Jawa+Timur',
+      'https://www.google.com/maps/search/?api=1&query=Sunat+Nano+Circumcision+Sidoarjo+Citra+Harmoni+Jalan+Kletek+No.19+Taman+Sidoarjo+61257',
   },
   {
     id: 'bangkalan',
@@ -533,13 +535,15 @@ export const BRANCH_DIRECTORY: BranchDirectoryItem[] = [
     imageSrc: '/assets/aistudio/bangkalan_7a4e7efa.jpg',
     imageAlt: 'Gedung Klinik Sunat Nano Circumcision Cabang Bangkalan',
     fallbackRating: 5.0,
-    fallbackReviewCount: 102,
-    fallbackAddress: 'Jl. Soekarno Hatta No. 32, Mlajah, Kec. Bangkalan, Jawa Timur',
+    fallbackReviewCount: 59,
+    fallbackAddress:
+      'Ruko Khayangan, Jl. Halim Perdana Kusuma, Manggisan, Burneh, Kec. Burneh, Madura, Jawa Timur 69121',
     whatsappDisplay: '0852-3695-9788',
     operatingHours: 'Setiap Hari · 08.00 – 20.00 WIB',
-    mapsQuery: 'Sunat Nano Circumcision Bangkalan, Jl. Soekarno Hatta No. 32, Bangkalan',
+    mapsQuery:
+      'Sunat Nano Circumcision Bangkalan, Ruko Khayangan Jl. Halim Perdana Kusuma, Burneh, Bangkalan',
     mapsSearchUrl:
-      'https://www.google.com/maps/search/?api=1&query=Sunat+Nano+Circumcision+Bangkalan+Jl.+Soekarno+Hatta+No.+32+Mlajah+Bangkalan+Jawa+Timur',
+      'https://www.google.com/maps/search/?api=1&query=Sunat+Nano+Circumcision+Bangkalan+Ruko+Khayangan+Jl.+Halim+Perdana+Kusuma+Burneh+69121',
   },
 ];
 

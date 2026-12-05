@@ -11,51 +11,44 @@ import {
 } from '@vis.gl/react-google-maps';
 import {
   CalendarCheck,
+  Clock,
   ExternalLink,
   Home,
   Loader2,
   MapPin,
   MessageCircle,
   Navigation,
+  Phone,
   Star,
 } from 'lucide-react';
 import {
+  BRANCH_DIRECTORY,
   CLINIC_BRANCHES,
   PARENT_TESTIMONIALS,
+  WHATSAPP_CONFIG,
+  buildWhatsAppLink,
   type ClinicBranchConfig,
 } from '../data/clinicData';
+import {
+  getInitialBranchesData,
+  isBranchCacheFresh,
+  markQuotaCooldown,
+  saveBranchesToCache,
+  type BranchPlaceData,
+  type GoogleReviewData,
+} from '../utils/placesCache';
 
-export interface GoogleReviewData {
-  authorName: string;
-  authorUri?: string;
-  authorPhotoUri?: string;
-  rating: number;
-  relativeTime?: string;
-  text: string;
-  googleMapsUri?: string;
-}
+export type { BranchPlaceData, GoogleReviewData };
 
-export interface BranchPlaceData {
-  branchId: ClinicBranchConfig['id'];
-  placeId?: string;
-  displayName?: string;
-  formattedAddress?: string;
-  location?: google.maps.LatLngLiteral;
-  rating?: number;
-  userRatingCount?: number;
-  googleMapsUri?: string;
-  reviews: GoogleReviewData[];
-  status: 'idle' | 'loading' | 'success' | 'empty' | 'error';
-  errorMessage?: string;
-}
-
-function isQuotaError(err: unknown): boolean {
+function isQuotaOrAuthError(err: unknown): boolean {
   const msg = err instanceof Error ? err.message : String(err);
   return (
     msg.includes('RESOURCE_EXHAUSTED') ||
     msg.includes('OVER_QUERY_LIMIT') ||
     msg.includes('QuotaExceeded') ||
-    msg.includes('429')
+    msg.includes('REQUEST_DENIED') ||
+    msg.includes('429') ||
+    msg.includes('403')
   );
 }
 
@@ -63,20 +56,21 @@ export function useClinicGooglePlaces(hasApiKey: boolean) {
   const placesLib = useMapsLibrary('places');
   const [branchesData, setBranchesData] = useState<
     Record<ClinicBranchConfig['id'], BranchPlaceData>
-  >(() => ({
-    bangkalan: { branchId: 'bangkalan', reviews: [], status: hasApiKey ? 'loading' : 'empty' },
-    surabaya: { branchId: 'surabaya', reviews: [], status: hasApiKey ? 'loading' : 'empty' },
-    sidoarjo: { branchId: 'sidoarjo', reviews: [], status: hasApiKey ? 'loading' : 'empty' },
-  }));
+  >(() => getInitialBranchesData());
 
   useEffect(() => {
     if (!hasApiKey || !placesLib?.Place) return;
 
+    const staleBranches = CLINIC_BRANCHES.filter((branch) => !isBranchCacheFresh(branch.id));
+    if (staleBranches.length === 0) {
+      return;
+    }
+
     let cancelled = false;
 
-    const fetchAllBranches = async () => {
+    const fetchStaleBranches = async () => {
       const results = await Promise.all(
-        CLINIC_BRANCHES.map(async (branch): Promise<BranchPlaceData> => {
+        staleBranches.map(async (branch): Promise<BranchPlaceData | null> => {
           try {
             const response = await placesLib.Place.searchByText({
               textQuery: branch.searchQuery,
@@ -97,11 +91,7 @@ export function useClinicGooglePlaces(hasApiKey: boolean) {
 
             const place = response?.places?.[0];
             if (!place) {
-              return {
-                branchId: branch.id,
-                reviews: [],
-                status: 'empty',
-              };
+              return null;
             }
 
             const loc = place.location
@@ -142,46 +132,47 @@ export function useClinicGooglePlaces(hasApiKey: boolean) {
               googleMapsUri: place.googleMapsURI ?? undefined,
               reviews: mappedReviews,
               status: 'success',
+              updatedAt: Date.now(),
             };
           } catch (err) {
-            if (isQuotaError(err)) {
+            if (isQuotaOrAuthError(err)) {
+              markQuotaCooldown();
               window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
             }
-            return {
-              branchId: branch.id,
-              reviews: [],
-              status: 'error',
-              errorMessage:
-                err instanceof Error ? err.message : 'Gagal memuat ulasan Google Maps.',
-            };
+            return null;
           }
         })
       );
 
       if (cancelled) return;
 
-      const nextMap: Record<ClinicBranchConfig['id'], BranchPlaceData> = {
-        bangkalan: results.find((r) => r.branchId === 'bangkalan') ?? {
-          branchId: 'bangkalan',
-          reviews: [],
-          status: 'empty',
-        },
-        surabaya: results.find((r) => r.branchId === 'surabaya') ?? {
-          branchId: 'surabaya',
-          reviews: [],
-          status: 'empty',
-        },
-        sidoarjo: results.find((r) => r.branchId === 'sidoarjo') ?? {
-          branchId: 'sidoarjo',
-          reviews: [],
-          status: 'empty',
-        },
-      };
-
-      setBranchesData(nextMap);
+      setBranchesData((prev) => {
+        const nextMap = { ...prev };
+        for (const item of results) {
+          if (!item) continue;
+          const prevItem = prev[item.branchId];
+          nextMap[item.branchId] = {
+            ...prevItem,
+            ...item,
+            displayName: item.displayName || prevItem.displayName,
+            formattedAddress: item.formattedAddress || prevItem.formattedAddress,
+            location: item.location || prevItem.location,
+            rating: typeof item.rating === 'number' ? item.rating : prevItem.rating,
+            userRatingCount:
+              typeof item.userRatingCount === 'number'
+                ? item.userRatingCount
+                : prevItem.userRatingCount,
+            googleMapsUri: item.googleMapsUri || prevItem.googleMapsUri,
+            reviews: item.reviews.length > 0 ? item.reviews : prevItem.reviews,
+            status: 'success',
+          };
+        }
+        saveBranchesToCache(nextMap);
+        return nextMap;
+      });
     };
 
-    fetchAllBranches();
+    fetchStaleBranches();
 
     return () => {
       cancelled = true;
@@ -391,7 +382,11 @@ export const GoogleReviewsSection: React.FC<GoogleReviewsSectionProps> = ({
                     {review.authorPhotoUri ? (
                       <img
                         src={review.authorPhotoUri}
-                        alt={review.authorName}
+                        alt={`Foto profil ${review.authorName}`}
+                        width={40}
+                        height={40}
+                        loading="lazy"
+                        decoding="async"
                         referrerPolicy="no-referrer"
                         className="h-10 w-10 shrink-0 rounded-full object-cover border border-[#DCE8F5]"
                       />
@@ -476,6 +471,10 @@ export const GoogleReviewsSection: React.FC<GoogleReviewsSectionProps> = ({
                     <img
                       src={item.photoSrc}
                       alt={item.photoAlt || item.parentName}
+                      width={48}
+                      height={48}
+                      loading="lazy"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       className="h-12 w-12 shrink-0 rounded-2xl object-cover border border-[#E2E8F0]"
                     />
@@ -819,8 +818,18 @@ export const BerandaMapAndReviewsSection: React.FC<BerandaMapAndReviewsProps> = 
 
   const activeBranch =
     CLINIC_BRANCHES.find((b) => b.id === selectedBranchId) ?? CLINIC_BRANCHES[0];
+  const activeBranchDir = BRANCH_DIRECTORY.find((d) => d.id === selectedBranchId);
   const activeData = branchesData[selectedBranchId];
-  const mapsUrl = activeData.googleMapsUri || activeBranch.mapsSearchUrl;
+  const mapsUrl =
+    activeData.googleMapsUri || activeBranchDir?.mapsSearchUrl || activeBranch.mapsSearchUrl;
+  const resolvedName =
+    activeData.displayName || activeBranchDir?.clinicName || activeBranch.searchQuery;
+  const resolvedAddress =
+    activeData.formattedAddress || activeBranchDir?.fallbackAddress || activeBranch.areaDescription;
+  const resolvedRating = activeData.rating ?? activeBranchDir?.fallbackRating;
+  const resolvedReviewCount = activeData.userRatingCount ?? activeBranchDir?.fallbackReviewCount;
+  const resolvedWhatsapp = activeBranchDir?.whatsappDisplay || WHATSAPP_CONFIG.displayNumber;
+  const resolvedHours = activeBranchDir?.operatingHours || 'Setiap Hari · 08.00 – 20.00 WIB';
 
   return (
     <section id="lokasi-ulasan" className="bg-transparent py-16 sm:py-24">
@@ -846,6 +855,8 @@ export const BerandaMapAndReviewsSection: React.FC<BerandaMapAndReviewsProps> = 
             {CLINIC_BRANCHES.map((branch) => {
               const isActive = branch.id === selectedBranchId;
               const branchLive = branchesData[branch.id];
+              const branchDir = BRANCH_DIRECTORY.find((d) => d.id === branch.id);
+              const tabRating = branchLive.rating ?? branchDir?.fallbackRating;
               return (
                 <button
                   key={branch.id}
@@ -860,14 +871,14 @@ export const BerandaMapAndReviewsSection: React.FC<BerandaMapAndReviewsProps> = 
                   }`}
                 >
                   <span>{branch.cityLabel}</span>
-                  {typeof branchLive.rating === 'number' && (
+                  {typeof tabRating === 'number' && (
                     <span
                       className={`inline-flex items-center gap-0.5 text-xs font-bold tabular-nums ${
                         isActive ? 'text-[#FEF08A]' : 'text-[#D97706]'
                       }`}
                     >
                       <Star className="h-3 w-3 fill-[#F2B029] text-[#F2B029]" />
-                      {branchLive.rating.toFixed(1)}
+                      {tabRating.toFixed(1)}
                     </span>
                   )}
                 </button>
@@ -876,9 +887,9 @@ export const BerandaMapAndReviewsSection: React.FC<BerandaMapAndReviewsProps> = 
           </div>
         </div>
 
-        {/* Layout 2 Kolom: Kiri Peta Interaktif Google Maps, Kanan Ulasan Google Maps */}
+        {/* Layout 2 Kolom: Kiri Peta Interaktif Google Maps / Embed Cache, Kanan Ulasan */}
         <div className="mt-10 grid items-stretch gap-8 lg:grid-cols-12">
-          {/* Kolom Kiri: Live Google Maps SDK */}
+          {/* Kolom Kiri: Live Google Maps SDK atau Google Maps Embed Cadangan */}
           <div className="flex flex-col justify-between rounded-3xl border border-[#E2E8F0] bg-white p-4 sm:p-5 shadow-[var(--shadow-card)] lg:col-span-6">
             {hasApiKey ? (
               <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-[#EBF5FD] h-[340px] sm:h-[400px]">
@@ -913,9 +924,9 @@ export const BerandaMapAndReviewsSection: React.FC<BerandaMapAndReviewsProps> = 
             ) : (
               <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-[#EBF5FD] h-[340px] sm:h-[400px]">
                 <iframe
-                  title={`Peta Lokasi ${activeBranch.searchQuery}`}
+                  title={`Peta Lokasi ${resolvedName}`}
                   src={`https://maps.google.com/maps?q=${encodeURIComponent(
-                    activeBranch.searchQuery
+                    activeBranchDir?.mapsQuery || activeBranch.searchQuery
                   )}&t=&z=14&ie=UTF8&iwloc=&output=embed`}
                   className="h-full w-full border-0"
                   loading="lazy"
@@ -925,62 +936,59 @@ export const BerandaMapAndReviewsSection: React.FC<BerandaMapAndReviewsProps> = 
               </div>
             )}
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 px-1">
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <p className="font-heading text-base font-bold text-[#0F2942]">
-                    {activeData.displayName || activeBranch.searchQuery}
-                  </p>
-                  {typeof activeData.rating === 'number' && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#FFFBEB] border border-[#FDE68A] px-2.5 py-0.5 text-xs font-bold text-[#B45309] tabular-nums">
-                      <Star className="h-3 w-3 fill-[#F59E0B] text-[#F59E0B]" />
-                      {activeData.rating.toFixed(1)}
-                      {typeof activeData.userRatingCount === 'number' && (
-                        <span className="font-normal text-[#475569]">
-                          ({activeData.userRatingCount})
-                        </span>
-                      )}
-                    </span>
-                  )}
+            <div className="mt-4 flex flex-col gap-3 px-1">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="font-heading text-base font-bold text-[#0F2942]">
+                      {resolvedName}
+                    </p>
+                    {typeof resolvedRating === 'number' && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#FFFBEB] border border-[#FDE68A] px-2.5 py-0.5 text-xs font-bold text-[#B45309] tabular-nums">
+                        <Star className="h-3 w-3 fill-[#F59E0B] text-[#F59E0B]" />
+                        {resolvedRating.toFixed(1)}
+                        {typeof resolvedReviewCount === 'number' && (
+                          <span className="font-normal text-[#475569]">
+                            ({resolvedReviewCount}+)
+                          </span>
+                        )}
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-1 text-xs sm:text-sm text-[#475569]">{resolvedAddress}</p>
                 </div>
-                <p className="mt-0.5 text-xs sm:text-sm text-[#475569]">
-                  {activeData.formattedAddress || activeBranch.areaDescription}
-                </p>
+                <a
+                  href={mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#FDBA74] bg-[#FFF7ED] px-4 py-2 text-xs font-bold text-[#EA580C] hover:bg-[#FFEDD5] transition-colors whitespace-nowrap shrink-0"
+                >
+                  <span>Buka Maps</span>
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
               </div>
-              <a
-                href={mapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#FDBA74] bg-[#FFF7ED] px-4 py-2 text-xs font-bold text-[#EA580C] hover:bg-[#FFEDD5] transition-colors whitespace-nowrap shrink-0"
-              >
-                <span>Buka Maps</span>
-                <ExternalLink className="h-3.5 w-3.5" />
-              </a>
+
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-[#F1F5F9] pt-2.5 text-xs font-semibold text-[#475569]">
+                <a
+                  href={buildWhatsAppLink(`Halo Admin Sunat Nano Cabang ${activeBranch.cityLabel}`)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-[#16A34A] hover:underline tabular-nums"
+                >
+                  <Phone className="h-3.5 w-3.5 shrink-0" />
+                  <span>WA: {resolvedWhatsapp}</span>
+                </a>
+                <span className="inline-flex items-center gap-1.5">
+                  <Clock className="h-3.5 w-3.5 shrink-0 text-[#489BE2]" />
+                  <span>{resolvedHours}</span>
+                </span>
+              </div>
             </div>
           </div>
 
-          {/* Kolom Kanan: Ulasan Nyata Google Maps (dengan Fallback) */}
+          {/* Kolom Kanan: Ulasan Google Maps (Cache-First + Fallback) */}
           <div className="flex flex-col justify-between gap-4 lg:col-span-6">
-            {activeData.status === 'loading' && (
-              <>
-                {[0, 1, 2].map((skeleton) => (
-                  <div
-                    key={skeleton}
-                    aria-live="polite"
-                    className="rounded-3xl border border-[#E2E8F0] bg-white p-5 sm:p-6 shadow-[0_8px_24px_-6px_rgba(15,41,66,0.08)]"
-                  >
-                    <div className="flex items-center gap-2 text-xs font-semibold text-[#475569]">
-                      <Loader2 className="h-4 w-4 animate-spin text-[#489BE2]" />
-                      <span>Memuat ulasan Google Maps {activeBranch.cityLabel}...</span>
-                    </div>
-                    <div className="mt-4 h-3.5 w-5/6 rounded bg-[#EFF6FF]" />
-                    <div className="mt-2 h-3.5 w-3/4 rounded bg-[#EFF6FF]" />
-                  </div>
-                ))}
-              </>
-            )}
-
-            {activeData.status === 'success' && activeData.reviews.length > 0 && (
+            {activeData.reviews.length > 0 ? (
               <>
                 {activeData.reviews.slice(0, 3).map((review, idx) => (
                   <article
@@ -992,7 +1000,11 @@ export const BerandaMapAndReviewsSection: React.FC<BerandaMapAndReviewsProps> = 
                         {review.authorPhotoUri ? (
                           <img
                             src={review.authorPhotoUri}
-                            alt={review.authorName}
+                            alt={`Foto profil ${review.authorName}`}
+                            width={36}
+                            height={36}
+                            loading="lazy"
+                            decoding="async"
                             referrerPolicy="no-referrer"
                             className="h-9 w-9 shrink-0 rounded-full object-cover border border-[#E2E8F0]"
                           />
@@ -1077,11 +1089,7 @@ export const BerandaMapAndReviewsSection: React.FC<BerandaMapAndReviewsProps> = 
                   </a>
                 </div>
               </>
-            )}
-
-            {(activeData.status === 'empty' ||
-              activeData.status === 'error' ||
-              (activeData.status === 'success' && activeData.reviews.length === 0)) && (
+            ) : (
               <>
                 {PARENT_TESTIMONIALS.slice(0, 3).map((review) => (
                   <article

@@ -176,6 +176,8 @@ export const PricelistModal: React.FC<PricelistModalProps> = ({
           <img
             src={ASSETS.pricelistPoster}
             alt="Daftar harga resmi Sunat Nano Circumcision"
+            loading="lazy"
+            decoding="async"
             referrerPolicy="no-referrer"
             className="mx-auto w-full max-w-lg rounded-2xl border border-[#DCE8F5] object-contain"
           />

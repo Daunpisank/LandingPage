@@ -55,7 +55,9 @@ import {
   type BranchPlaceData,
 } from './components/GoogleReviewsAndMap';
 import { PricelistModal, WhatsAppModal } from './components/WhatsAppModal';
+import { SeoHead } from './components/SeoHead';
 import { SunatNanoWordmark } from './components/SunatNanoWordmark';
+import { getInitialBranchesData, isQuotaInCooldown } from './utils/placesCache';
 
 declare const __GOOGLE_MAPS_API_KEY__: string;
 
@@ -63,12 +65,6 @@ const GOOGLE_MAPS_API_KEY =
   (import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined) ||
   (typeof __GOOGLE_MAPS_API_KEY__ !== 'undefined' ? __GOOGLE_MAPS_API_KEY__ : '');
 const hasMapsApiKey = Boolean(GOOGLE_MAPS_API_KEY && GOOGLE_MAPS_API_KEY.trim().length > 0);
-
-const INITIAL_BRANCHES_DATA: Record<ClinicBranchConfig['id'], BranchPlaceData> = {
-  bangkalan: { branchId: 'bangkalan', reviews: [], status: hasMapsApiKey ? 'loading' : 'empty' },
-  surabaya: { branchId: 'surabaya', reviews: [], status: hasMapsApiKey ? 'loading' : 'empty' },
-  sidoarjo: { branchId: 'sidoarjo', reviews: [], status: hasMapsApiKey ? 'loading' : 'empty' },
-};
 
 const TEASER_SERVICE_IDS = ['bayi', 'anak', 'dewasa'] as const;
 
@@ -194,8 +190,8 @@ export default function App() {
   const [selectedBranchId, setSelectedBranchId] =
     useState<ClinicBranchConfig['id']>('bangkalan');
   const [branchesData, setBranchesData] =
-    useState<Record<ClinicBranchConfig['id'], BranchPlaceData>>(INITIAL_BRANCHES_DATA);
-  const [quotaExceeded, setQuotaExceeded] = useState(false);
+    useState<Record<ClinicBranchConfig['id'], BranchPlaceData>>(() => getInitialBranchesData());
+  const [quotaExceeded, setQuotaExceeded] = useState(() => isQuotaInCooldown());
   const [expandedMethodIds, setExpandedMethodIds] = useState<Record<string, boolean>>({});
   const [expandedPackageIds, setExpandedPackageIds] = useState<Record<string, boolean>>({});
   const [mascotError, setMascotError] = useState(false);
@@ -402,6 +398,8 @@ export default function App() {
                     <img
                       src={branch.imageSrc}
                       alt={branch.imageAlt}
+                      loading="lazy"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       className="branch-card-photo"
                     />
@@ -518,25 +516,7 @@ export default function App() {
 
   const appShell = (
     <div className="min-h-screen flex flex-col text-[#0F2942]">
-      {quotaExceeded && (
-        <div
-          role="alert"
-          className="fixed top-20 inset-x-4 z-50 mx-auto flex max-w-3xl items-center justify-between gap-3 rounded-2xl border border-[#FCD34D] bg-[#FFFBEB] px-4 py-3 text-sm text-[#92400E] shadow-md"
-        >
-          <span>
-            Layanan Google Maps sedang mencapai batas kuota sementara. Silakan gunakan tombol{' '}
-            <strong>Buka Maps</strong> untuk melihat lokasi dan ulasan langsung di Google Maps.
-          </span>
-          <button
-            type="button"
-            onClick={() => setQuotaExceeded(false)}
-            aria-label="Tutup pemberitahuan"
-            className="rounded-lg p-1 text-[#92400E] hover:bg-[#FEF3C7]"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-      )}
+      <SeoHead pageId={currentPage} />
       {/* 1. NAVBAR */}
       <header
         className={`fixed inset-x-0 top-0 z-40 transition-all duration-200 ${
@@ -554,7 +534,10 @@ export default function App() {
             {!mascotError ? (
               <img
                 src={ASSETS.mascotLogo}
-                alt="Maskot Sunat Nano"
+                alt="Logo Maskot Sunat Nano Circumcision"
+                width={48}
+                height={48}
+                decoding="async"
                 referrerPolicy="no-referrer"
                 onError={() => setMascotError(true)}
                 className="h-10 w-10 xl:h-12 xl:w-12 rounded-xl object-cover border border-[#BAE6FD]"
@@ -745,6 +728,9 @@ export default function App() {
                           key={photo.src}
                           src={photo.src}
                           alt={photo.alt}
+                          loading={idx === 0 ? 'eager' : 'lazy'}
+                          decoding="async"
+                          fetchPriority={idx === 0 ? 'high' : 'low'}
                           referrerPolicy="no-referrer"
                           className={`hero-gallery-slide ${idx === activeHeroSlide ? 'active' : ''}`}
                         />
@@ -758,6 +744,9 @@ export default function App() {
                           <img
                             src={ASSETS.mascotLogo}
                             alt="Maskot Kucing Sunat Nano Circumcision"
+                            width={48}
+                            height={48}
+                            decoding="async"
                             referrerPolicy="no-referrer"
                             onError={() => setMascotError(true)}
                             className="h-12 w-12 rounded-xl object-cover border border-[#FDE68A] shrink-0"
@@ -871,6 +860,8 @@ export default function App() {
                         key={photo.src}
                         src={photo.src}
                         alt={photo.alt}
+                        loading="lazy"
+                        decoding="async"
                         referrerPolicy="no-referrer"
                         className={`auto-gallery-slide ${idx === activeGallerySlide ? 'active' : ''}`}
                       />
@@ -913,6 +904,8 @@ export default function App() {
                     <img
                       src="/assets/aistudio/WhatsApp_Image_2026-11-26_at_11.27.24_1__cbf582e6.jpeg"
                       alt="Area bermain anak dengan mandi bola dan mainan aman di Sunat Nano Circumcision"
+                      loading="lazy"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       className="fasilitas-bento-img"
                     />
@@ -932,6 +925,8 @@ export default function App() {
                     <img
                       src="/assets/aistudio/WhatsApp_Image_2026-11-26_at_11.27.24_2__2128d973.jpeg"
                       alt="Meja resepsionis ramah anak Klinik Sunat Nano Circumcision"
+                      loading="lazy"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       className="fasilitas-bento-img"
                     />
@@ -951,6 +946,8 @@ export default function App() {
                     <img
                       src="/assets/aistudio/WhatsApp_Image_2026-11-26_at_11.27.23_66b9f533.jpeg"
                       alt="Ruang tunggu nyaman dengan mural kartun ceria di Klinik Sunat Nano"
+                      loading="lazy"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       className="fasilitas-bento-img"
                     />
@@ -1094,6 +1091,8 @@ export default function App() {
                             <img
                               src={service.teaserImageSrc}
                               alt={service.teaserImageAlt || service.title}
+                              loading="lazy"
+                              decoding="async"
                               referrerPolicy="no-referrer"
                               className="h-full w-full object-contain"
                             />
@@ -1592,6 +1591,8 @@ export default function App() {
                     <img
                       src={ASSETS.clinicMainExterior}
                       alt="Gedung Klinik Utama Sunat Nano Circumcision"
+                      loading="lazy"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       className="h-full w-full object-cover"
                     />
@@ -1710,6 +1711,8 @@ export default function App() {
                           <img
                             src={method.imageSrc}
                             alt={method.imageAlt}
+                            loading="lazy"
+                            decoding="async"
                             referrerPolicy="no-referrer"
                             className="h-full w-full object-contain"
                           />
@@ -1863,6 +1866,10 @@ export default function App() {
                           <img
                             src={pkg.imageSrc}
                             alt={pkg.imageAlt}
+                            width={96}
+                            height={96}
+                            loading="lazy"
+                            decoding="async"
                             referrerPolicy="no-referrer"
                             className="card-image"
                           />
@@ -2119,6 +2126,8 @@ export default function App() {
                         <img
                           src={photo.src}
                           alt={photo.alt}
+                          loading="lazy"
+                          decoding="async"
                           referrerPolicy="no-referrer"
                           className="w-full h-auto object-cover"
                         />
@@ -2181,6 +2190,8 @@ export default function App() {
                     <img
                       src="/assets/aistudio/WhatsApp_Image_2026-11-26_at_11.27.24_1__cbf582e6.jpeg"
                       alt="Area Bermain Anak (Playground) Sunat Nano"
+                      loading="lazy"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       className="fasilitas-masonry-img"
                     />
@@ -2199,6 +2210,8 @@ export default function App() {
                     <img
                       src="/assets/aistudio/WhatsApp_Image_2026-11-26_at_11.27.24_2__2128d973.jpeg"
                       alt="Meja Resepsionis yang Ramah Sunat Nano"
+                      loading="lazy"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       className="fasilitas-masonry-img"
                     />
@@ -2217,6 +2230,8 @@ export default function App() {
                     <img
                       src="/assets/aistudio/WhatsApp_Image_2026-11-26_at_11.27.21_9e07ccb1.jpeg"
                       alt="Eksterior Klinik Tampak Depan Sunat Nano"
+                      loading="lazy"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       className="fasilitas-masonry-img"
                     />
@@ -2235,6 +2250,8 @@ export default function App() {
                     <img
                       src="/assets/aistudio/WhatsApp_Image_2026-11-26_at_11.27.23_66b9f533.jpeg"
                       alt="Ruang Tunggu yang Nyaman Sunat Nano"
+                      loading="lazy"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       className="fasilitas-masonry-img"
                     />
@@ -2338,7 +2355,11 @@ export default function App() {
                 {!mascotError ? (
                   <img
                     src={ASSETS.mascotLogo}
-                    alt="Sunat Nano Circumcision"
+                    alt="Logo Sunat Nano Circumcision"
+                    width={44}
+                    height={44}
+                    loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     onError={() => setMascotError(true)}
                     className="h-11 w-11 rounded-xl object-cover border border-[#E2E8F0]"
@@ -2448,6 +2469,10 @@ export default function App() {
         <img
           src="/assets/aistudio/Jumping_Cat_with_Red_Race_Car-removebg-preview_82478ce4.png"
           alt="Maskot Kucing Sunat Nano"
+          width={45}
+          height={45}
+          loading="lazy"
+          decoding="async"
           referrerPolicy="no-referrer"
           className="maskot-btn"
         />

@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+# Hindari crawling aset internal / parameter duplikat jika tidak diperlukan
+Disallow: /api/
+
+Sitemap: https://sunatnano.com/sitemap.xml
