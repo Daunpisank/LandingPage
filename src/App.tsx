@@ -60,6 +60,7 @@ import { LocationPage } from './components/LocationPage';
 import { BlogListPage } from './components/BlogListPage';
 import { BlogDetailPage } from './components/BlogDetailPage';
 import { LOCATION_PAGES, type LocationSlug } from './data/locationPagesData';
+import { BLOG_ARTICLES } from './data/blogData';
 import { SunatNanoWordmark } from './components/SunatNanoWordmark';
 import { getInitialBranchesData, isQuotaInCooldown } from './utils/placesCache';
 
@@ -618,7 +619,12 @@ export default function App() {
             className="hidden lg:flex items-center gap-0.5 xl:gap-1 rounded-full border border-[#BAE6FD] bg-[#F0F9FF] p-1 xl:p-1.5 shadow-[inset_0_1px_2px_rgba(15,41,66,0.04)]"
           >
             {NAV_LINKS.map((item) => {
-              const isActive = currentPage === item.id;
+              const isActive =
+                customRoute?.kind === 'blog-list' || customRoute?.kind === 'blog-detail'
+                  ? item.id === 'edukasi'
+                  : customRoute?.kind === 'location'
+                    ? item.id === 'cabang'
+                    : currentPage === item.id;
               return (
                 <a
                   key={item.href}
@@ -664,7 +670,12 @@ export default function App() {
           <div className="border-t border-[#E2E8F0] bg-white px-4 py-4 shadow-lg lg:hidden">
             <nav aria-label="Navigasi Seluler" className="flex flex-col gap-2">
               {NAV_LINKS.map((item) => {
-                const isActive = currentPage === item.id;
+                const isActive =
+                  customRoute?.kind === 'blog-list' || customRoute?.kind === 'blog-detail'
+                    ? item.id === 'edukasi'
+                    : customRoute?.kind === 'location'
+                      ? item.id === 'cabang'
+                      : currentPage === item.id;
                 return (
                   <a
                     key={item.href}
@@ -1197,7 +1208,7 @@ export default function App() {
         )}
 
         {/* SUBMENU 1: CABANG & INTEGRASI GOOGLE MAPS (cabang.html) */}
-        {currentPage === 'cabang' && (
+        {!customRoute && currentPage === 'cabang' && (
           <>
             <section className="relative overflow-hidden bg-transparent pt-28 pb-10 sm:pt-32 sm:pb-12">
               <div
@@ -1383,7 +1394,7 @@ export default function App() {
         )}
 
         {/* SUBMENU 2: EDUKASI ORANG TUA (edukasi.html) */}
-        {currentPage === 'edukasi' && (
+        {!customRoute && currentPage === 'edukasi' && (
           <section
             id="edukasi-orang-tua"
             className="relative overflow-hidden bg-transparent pt-28 pb-16 sm:pt-32 sm:pb-24"
@@ -1413,13 +1424,93 @@ export default function App() {
                   </p>
                 </div>
 
-                <a
-                  href="kontak.html"
-                  className="typo-cta inline-flex min-h-[46px] items-center justify-center gap-2 rounded-2xl bg-[#489BE2] px-6 py-3 text-sm sm:text-base text-white shadow-sm hover:bg-[#3182CE] transition-colors whitespace-nowrap shrink-0 self-start lg:self-auto"
-                >
-                  <CalendarCheck className="h-4 w-4" />
-                  <span>Reservasi Sekarang</span>
-                </a>
+                <div className="flex flex-wrap items-center gap-3 self-start lg:self-auto shrink-0">
+                  <a
+                    href="/blog"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      navigateCustomRoute('/blog');
+                    }}
+                    className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-2xl border-2 border-[#489BE2] bg-white/90 px-5 py-3 font-heading text-sm sm:text-base font-bold text-[#0B4F6C] shadow-sm hover:bg-[#EBF5FD] transition-colors whitespace-nowrap"
+                  >
+                    <BookOpen className="h-4 w-4 text-[#489BE2]" />
+                    <span>Semua Artikel Blog</span>
+                  </a>
+                  <a
+                    href="/kontak.html"
+                    className="typo-cta inline-flex min-h-[46px] items-center justify-center gap-2 rounded-2xl bg-[#489BE2] px-6 py-3 text-sm sm:text-base text-white shadow-sm hover:bg-[#3182CE] transition-colors whitespace-nowrap"
+                  >
+                    <CalendarCheck className="h-4 w-4" />
+                    <span>Reservasi Sekarang</span>
+                  </a>
+                </div>
+              </div>
+
+              {/* Artikel Blog Aktif */}
+              <div className="mt-10 grid gap-6 md:grid-cols-2">
+                {BLOG_ARTICLES.map((post) => {
+                  const postPath = `/blog/${post.slug}`;
+                  return (
+                    <article
+                      key={post.id}
+                      className="group flex flex-col overflow-hidden rounded-3xl border border-[#BAE6FD] bg-white/95 shadow-md shadow-[#0F2942]/5 transition-all hover:-translate-y-0.5 hover:border-[#489BE2] hover:shadow-lg"
+                    >
+                      <a
+                        href={postPath}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          navigateCustomRoute(postPath);
+                        }}
+                        className="relative block overflow-hidden bg-[#EBF5FD]"
+                      >
+                        <img
+                          src={post.thumbnail}
+                          alt={post.thumbnailAlt}
+                          width={640}
+                          height={360}
+                          loading="lazy"
+                          decoding="async"
+                          className="h-52 w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        />
+                        <span className="absolute left-4 top-4 inline-flex items-center gap-1 rounded-full bg-[#F2B029] px-3 py-1 font-heading text-xs font-bold text-[#0F2942] shadow-sm">
+                          {post.category} · {post.cityTag}
+                        </span>
+                      </a>
+                      <div className="flex flex-1 flex-col p-6">
+                        <p className="text-xs font-semibold text-[#64748B]">
+                          {post.dateLabel} · {post.readTime}
+                        </p>
+                        <h2 className="mt-2 font-heading text-xl font-bold leading-snug text-[#0F2942] group-hover:text-[#0284C7] transition-colors">
+                          <a
+                            href={postPath}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              navigateCustomRoute(postPath);
+                            }}
+                          >
+                            {post.title}
+                          </a>
+                        </h2>
+                        <p className="mt-2 flex-1 text-sm leading-relaxed text-[#475569]">
+                          {post.excerpt}
+                        </p>
+                        <div className="mt-5 pt-2">
+                          <a
+                            href={postPath}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              navigateCustomRoute(postPath);
+                            }}
+                            className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#489BE2] px-4 py-2.5 font-heading text-sm font-bold text-white hover:bg-[#3182CE] transition-colors"
+                          >
+                            <span>Baca Artikel Lengkap</span>
+                            <ArrowRight className="h-4 w-4" />
+                          </a>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
               </div>
 
               <div className="education-grid mt-10">
@@ -1453,7 +1544,7 @@ export default function App() {
         )}
 
         {/* SUBMENU 3: KONTAK & RESERVASI (kontak.html) */}
-        {currentPage === 'kontak' && (
+        {!customRoute && currentPage === 'kontak' && (
           <section
             id="kontak-reservasi"
             className="relative overflow-hidden bg-transparent pt-28 pb-16 sm:pt-32 sm:pb-24"
@@ -1713,7 +1804,7 @@ export default function App() {
         )}
 
         {/* HALAMAN 2: METODE (metode.html) — KARTU METODE INTERAKTIF */}
-        {currentPage === 'metode' && (
+        {!customRoute && currentPage === 'metode' && (
           <section
             id="metode"
             className="relative overflow-hidden bg-transparent pt-28 pb-16 sm:pt-32 sm:pb-24"
@@ -2032,7 +2123,7 @@ export default function App() {
         )}
 
         {/* HALAMAN 3: LAYANAN (layanan.html) */}
-        {currentPage === 'layanan' && (
+        {!customRoute && currentPage === 'layanan' && (
           <section
             id="layanan"
             className="relative overflow-hidden bg-transparent pt-28 pb-16 sm:pt-32 sm:pb-24"
@@ -2137,7 +2228,7 @@ export default function App() {
         )}
 
         {/* HALAMAN 4: GALERI (galeri.html) */}
-        {currentPage === 'galeri' && (
+        {!customRoute && currentPage === 'galeri' && (
           <section
             id="galeri"
             className="relative overflow-hidden bg-transparent pt-28 pb-16 sm:pt-32 sm:pb-24"
@@ -2232,7 +2323,7 @@ export default function App() {
         )}
 
         {/* HALAMAN FASILITAS KLINIK (fasilitas.html) */}
-        {currentPage === 'fasilitas' && (
+        {!customRoute && currentPage === 'fasilitas' && (
           <>
             {/* 1. HERO SECTION KECIL */}
             <section className="relative overflow-hidden bg-transparent pt-28 pb-10 sm:pt-32 sm:pb-14">
@@ -2451,7 +2542,7 @@ export default function App() {
               </p>
 
               <a
-                href="kontak.html"
+                href="/kontak.html"
                 className="typo-cta mt-6 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-2xl bg-[#489BE2] px-5 py-2.5 text-sm text-white hover:bg-[#3182CE] transition-colors"
               >
                 <CalendarCheck className="h-4 w-4" />
@@ -2470,6 +2561,18 @@ export default function App() {
                     </a>
                   </li>
                 ))}
+                <li>
+                  <a
+                    href="/blog"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      navigateCustomRoute('/blog');
+                    }}
+                    className="hover:text-[#F2B029] transition-colors"
+                  >
+                    Blog &amp; Artikel
+                  </a>
+                </li>
               </ul>
             </div>
 
