@@ -34,6 +34,18 @@ function upsertCanonical(href: string): void {
   }
 }
 
+function upsertFavicon(): void {
+  let icon = document.head.querySelector<HTMLLinkElement>('link[rel="icon"][href="/favicon.png"]');
+  if (!icon) {
+    icon = document.createElement('link');
+    icon.setAttribute('rel', 'icon');
+    icon.setAttribute('type', 'image/png');
+    icon.setAttribute('sizes', '96x96');
+    icon.setAttribute('href', '/favicon.png');
+    document.head.appendChild(icon);
+  }
+}
+
 /**
  * Non-visual SEO head synchronizer.
  * Static meta tags & JSON-LD remain embedded inside each *.html <head>
@@ -41,6 +53,7 @@ function upsertCanonical(href: string): void {
  */
 export function SeoHead({ pageId }: SeoHeadProps): null {
   useEffect(() => {
+    upsertFavicon();
     const meta = PAGE_SEO_META[pageId];
     if (!meta) return;
 

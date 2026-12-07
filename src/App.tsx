@@ -56,6 +56,10 @@ import {
 } from './components/GoogleReviewsAndMap';
 import { PricelistModal, WhatsAppModal } from './components/WhatsAppModal';
 import { SeoHead } from './components/SeoHead';
+import { LocationPage } from './components/LocationPage';
+import { BlogListPage } from './components/BlogListPage';
+import { BlogDetailPage } from './components/BlogDetailPage';
+import { LOCATION_PAGES, type LocationSlug } from './data/locationPagesData';
 import { SunatNanoWordmark } from './components/SunatNanoWordmark';
 import { getInitialBranchesData, isQuotaInCooldown } from './utils/placesCache';
 
@@ -130,15 +134,47 @@ type PageId =
   | 'kontak';
 
 const NAV_LINKS: Array<{ id: PageId; href: string; emoji: string; label: string }> = [
-  { id: 'beranda', href: 'index.html', emoji: '🏠', label: 'Beranda' },
-  { id: 'metode', href: 'metode.html', emoji: '🩺', label: 'Metode' },
-  { id: 'layanan', href: 'layanan.html', emoji: '🧸', label: 'Layanan' },
-  { id: 'galeri', href: 'galeri.html', emoji: '📸', label: 'Galeri' },
-  { id: 'fasilitas', href: 'fasilitas.html', emoji: '🎠', label: 'Fasilitas' },
-  { id: 'cabang', href: 'cabang.html', emoji: '📍', label: 'Cabang' },
-  { id: 'edukasi', href: 'edukasi.html', emoji: '📖', label: 'Edukasi' },
-  { id: 'kontak', href: 'kontak.html', emoji: '📞', label: 'Kontak & Reservasi' },
+  { id: 'beranda', href: '/index.html', emoji: '🏠', label: 'Beranda' },
+  { id: 'metode', href: '/metode.html', emoji: '🩺', label: 'Metode' },
+  { id: 'layanan', href: '/layanan.html', emoji: '🧸', label: 'Layanan' },
+  { id: 'galeri', href: '/galeri.html', emoji: '📸', label: 'Galeri' },
+  { id: 'fasilitas', href: '/fasilitas.html', emoji: '🎠', label: 'Fasilitas' },
+  { id: 'cabang', href: '/cabang.html', emoji: '📍', label: 'Cabang' },
+  { id: 'edukasi', href: '/edukasi.html', emoji: '📖', label: 'Edukasi' },
+  { id: 'kontak', href: '/kontak.html', emoji: '📞', label: 'Kontak & Reservasi' },
 ];
+
+type CustomRoute =
+  | { kind: 'location'; slug: LocationSlug }
+  | { kind: 'blog-list' }
+  | { kind: 'blog-detail'; slug: string }
+  | null;
+
+function detectCustomRoute(pathnameInput?: string): CustomRoute {
+  if (typeof window === 'undefined' && !pathnameInput) return null;
+  const raw = (pathnameInput ?? window.location.pathname).toLowerCase();
+  const normalized = raw.length > 1 ? raw.replace(/\/+$/, '') : raw;
+
+  if (
+    normalized === '/sunat-bangkalan' ||
+    normalized === '/sunat-surabaya' ||
+    normalized === '/sunat-sidoarjo'
+  ) {
+    return { kind: 'location', slug: normalized.slice(1) as LocationSlug };
+  }
+  if (normalized === '/blog' || normalized === '/artikel') {
+    return { kind: 'blog-list' };
+  }
+  if (normalized.startsWith('/blog/')) {
+    const slug = decodeURIComponent(normalized.slice('/blog/'.length));
+    if (slug) return { kind: 'blog-detail', slug };
+  }
+  if (normalized.startsWith('/artikel/')) {
+    const slug = decodeURIComponent(normalized.slice('/artikel/'.length));
+    if (slug) return { kind: 'blog-detail', slug };
+  }
+  return null;
+}
 
 function detectCurrentPage(): PageId {
   if (typeof document !== 'undefined') {
@@ -181,7 +217,28 @@ const PlacesDataSync: React.FC<{
 
 export default function App() {
   const [currentPage] = useState<PageId>(() => detectCurrentPage());
+  const [customRoute, setCustomRoute] = useState<CustomRoute>(() => detectCustomRoute());
   const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setCustomRoute(detectCustomRoute());
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const navigateCustomRoute = (targetPath: string) => {
+    const nextRoute = detectCustomRoute(targetPath);
+    if (nextRoute) {
+      window.history.pushState({}, '', targetPath);
+      setCustomRoute(nextRoute);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      window.location.href = targetPath;
+    }
+  };
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [waModalOpen, setWaModalOpen] = useState(false);
   const [waContextTopic, setWaContextTopic] = useState<string | null>(null);
@@ -516,7 +573,7 @@ export default function App() {
 
   const appShell = (
     <div className="min-h-screen flex flex-col text-[#0F2942]">
-      <SeoHead pageId={currentPage} />
+      {!customRoute && <SeoHead pageId={currentPage} />}
       {/* 1. NAVBAR */}
       <header
         className={`fixed inset-x-0 top-0 z-40 transition-all duration-200 ${
@@ -528,7 +585,7 @@ export default function App() {
         <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-2.5 xl:gap-4 px-4 py-3.5 xl:py-4 sm:px-6">
           {/* Zone 1: Brand Wordmark + Maskot */}
           <a
-            href="index.html"
+            href="/index.html"
             className="flex items-center gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0284C7]"
           >
             {!mascotError ? (
@@ -640,7 +697,19 @@ export default function App() {
 
       <main className="flex-1">
         {/* HALAMAN 1: BERANDA (index.html) */}
-        {currentPage === 'beranda' && (
+        {customRoute?.kind === 'location' && (
+          <LocationPage
+            location={LOCATION_PAGES[customRoute.slug]}
+            onNavigate={navigateCustomRoute}
+          />
+        )}
+        {customRoute?.kind === 'blog-list' && (
+          <BlogListPage onNavigate={navigateCustomRoute} />
+        )}
+        {customRoute?.kind === 'blog-detail' && (
+          <BlogDetailPage slug={customRoute.slug} onNavigate={navigateCustomRoute} />
+        )}
+        {!customRoute && currentPage === 'beranda' && (
           <>
             {/* HERO SECTION: FULL-BLEED BACKGROUND GAMBAR KLINIK */}
             {/* GANTI URL_GAMBAR_ANDA_DI_SINI DENGAN LINK GAMBAR BARU */}
