@@ -57,6 +57,7 @@ import {
 import { PricelistModal, WhatsAppModal } from './components/WhatsAppModal';
 import { SeoHead } from './components/SeoHead';
 import { LocationPage } from './components/LocationPage';
+import { BangkalanLandingPage } from './components/BangkalanLandingPage';
 import { BlogListPage } from './components/BlogListPage';
 import { BlogDetailPage } from './components/BlogDetailPage';
 import { LOCATION_PAGES, type LocationSlug } from './data/locationPagesData';
@@ -158,6 +159,11 @@ function detectCustomRoute(pathnameInput?: string): CustomRoute {
 
   if (
     normalized === '/sunat-bangkalan' ||
+    normalized === '/rumah-sunat-modern-bangkalan'
+  ) {
+    return { kind: 'location', slug: 'sunat-bangkalan' };
+  }
+  if (
     normalized === '/sunat-surabaya' ||
     normalized === '/sunat-sidoarjo'
   ) {
@@ -708,7 +714,10 @@ export default function App() {
 
       <main className="flex-1">
         {/* HALAMAN 1: BERANDA (index.html) */}
-        {customRoute?.kind === 'location' && (
+        {customRoute?.kind === 'location' && customRoute.slug === 'sunat-bangkalan' && (
+          <BangkalanLandingPage onNavigate={navigateCustomRoute} />
+        )}
+        {customRoute?.kind === 'location' && customRoute.slug !== 'sunat-bangkalan' && (
           <LocationPage
             location={LOCATION_PAGES[customRoute.slug]}
             onNavigate={navigateCustomRoute}

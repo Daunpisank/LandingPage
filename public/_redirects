@@ -1,6 +1,8 @@
 # Clean URL rewrites for React location landing pages & blog routes on Netlify
-/sunat-bangkalan    /index.html   200
-/sunat-bangkalan/*  /index.html   200
+/sunat-bangkalan               /index.html   200
+/sunat-bangkalan/*             /index.html   200
+/rumah-sunat-modern-bangkalan  /index.html   200
+/rumah-sunat-modern-bangkalan/* /index.html  200
 /sunat-surabaya     /index.html   200
 /sunat-surabaya/*   /index.html   200
 /sunat-sidoarjo     /index.html   200

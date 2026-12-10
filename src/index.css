@@ -1397,5 +1397,634 @@
   }
 }
 
+/* =========================================================
+   SCOPED STYLES: .rsm-bangkalan-* (Local SEO Landing Bangkalan)
+   ========================================================= */
+.rsm-bangkalan-page {
+  --rsm-primary: #0f766e;
+  --rsm-primary-dark: #115e59;
+  --rsm-blue: #0369a1;
+  --rsm-wa: #16a34a;
+  --rsm-wa-hover: #15803d;
+  --rsm-bg-soft: rgba(240, 249, 255, 0.85);
+  --rsm-surface: rgba(255, 255, 255, 0.96);
+  --rsm-border: #cbd5e1;
+  --rsm-text: #0f2942;
+  --rsm-muted: #475569;
+  --rsm-radius: 16px;
+  --rsm-shadow: 0 8px 24px -8px rgba(15, 41, 66, 0.1);
+  color: var(--rsm-text);
+  line-height: 1.65;
+}
+
+.rsm-bangkalan-container {
+  width: 100%;
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 0 18px;
+}
+
+.rsm-bangkalan-subnav {
+  position: sticky;
+  top: 72px;
+  z-index: 25;
+  background: rgba(255, 255, 255, 0.94);
+  border-bottom: 1px solid #bae6fd;
+  backdrop-filter: blur(8px);
+}
+
+.rsm-bangkalan-subnav-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.rsm-bangkalan-subnav-brand {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--rsm-blue);
+  white-space: nowrap;
+}
+
+.rsm-bangkalan-subnav-links {
+  display: none;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.rsm-bangkalan-subnav-links a {
+  color: var(--rsm-text);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.rsm-bangkalan-subnav-links a:hover,
+.rsm-bangkalan-subnav-links a:focus-visible {
+  color: var(--rsm-blue);
+  text-decoration: underline;
+}
+
+.rsm-bangkalan-h1 {
+  margin: 12px 0 16px;
+  font-size: clamp(1.85rem, 3.8vw, 2.75rem);
+  line-height: 1.18;
+  font-weight: 700;
+  color: var(--rsm-text);
+}
+
+.rsm-bangkalan-h2 {
+  margin: 10px 0 12px;
+  font-size: clamp(1.4rem, 2.6vw, 2rem);
+  line-height: 1.25;
+  font-weight: 700;
+  color: var(--rsm-text);
+}
+
+.rsm-bangkalan-h3 {
+  margin: 0 0 8px;
+  font-size: 1.125rem;
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--rsm-text);
+}
+
+.rsm-bangkalan-lead {
+  font-size: 1.0625rem;
+  color: #334155;
+  margin: 0 0 24px;
+}
+
+.rsm-bangkalan-subtitle {
+  color: var(--rsm-muted);
+  max-width: 720px;
+  margin: 0;
+}
+
+.rsm-bangkalan-muted {
+  color: var(--rsm-muted);
+  font-size: 0.925rem;
+  margin: 4px 0;
+}
+
+.rsm-bangkalan-mt {
+  margin-top: 16px;
+}
+
+.rsm-bangkalan-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.875rem;
+  color: var(--rsm-muted);
+  margin-bottom: 12px;
+}
+
+.rsm-bangkalan-breadcrumb a {
+  color: var(--rsm-blue);
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.rsm-bangkalan-eyebrow,
+.rsm-bangkalan-tag {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #e0f2fe;
+  color: #075985;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.rsm-bangkalan-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 0.78rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.rsm-bangkalan-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 20px;
+  border-radius: 12px;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.rsm-bangkalan-btn:focus-visible,
+.rsm-bangkalan-page input:focus-visible,
+.rsm-bangkalan-page select:focus-visible,
+.rsm-bangkalan-page textarea:focus-visible,
+.rsm-bangkalan-faq-item summary:focus-visible {
+  outline: 3px solid #0284c7;
+  outline-offset: 2px;
+}
+
+.rsm-bangkalan-btn-sm {
+  min-height: 38px;
+  padding: 6px 14px;
+  font-size: 0.875rem;
+}
+
+.rsm-bangkalan-btn-lg {
+  min-height: 48px;
+  padding: 12px 24px;
+  font-size: 1rem;
+}
+
+.rsm-bangkalan-btn-block {
+  width: 100%;
+  margin-top: 16px;
+}
+
+.rsm-bangkalan-btn-wa {
+  background: var(--rsm-wa);
+  color: #ffffff;
+}
+
+.rsm-bangkalan-btn-wa:hover {
+  background: var(--rsm-wa-hover);
+}
+
+.rsm-bangkalan-btn-outline {
+  background: #ffffff;
+  color: var(--rsm-blue);
+  border-color: var(--rsm-blue);
+}
+
+.rsm-bangkalan-btn-outline:hover {
+  background: #f0f9ff;
+}
+
+.rsm-bangkalan-link,
+.rsm-bangkalan-link-cta {
+  color: var(--rsm-blue);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.rsm-bangkalan-hero {
+  background: transparent;
+  padding: 36px 0 48px;
+}
+
+.rsm-bangkalan-hero-grid,
+.rsm-bangkalan-split-2,
+.rsm-bangkalan-booking-wrap {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 28px;
+  align-items: center;
+}
+
+.rsm-bangkalan-hero-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.rsm-bangkalan-trust-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px 16px;
+  list-style: none;
+  padding: 18px 0 0;
+  margin: 22px 0 0;
+  border-top: 1px solid #cbd5e1;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--rsm-primary-dark);
+}
+
+.rsm-bangkalan-trust-list li::before {
+  content: '✓ ';
+  color: var(--rsm-wa);
+  font-weight: 800;
+}
+
+.rsm-bangkalan-media-card {
+  margin: 0;
+  background: var(--rsm-surface);
+  border: 2px solid #bae6fd;
+  border-radius: var(--rsm-radius);
+  padding: 10px;
+  box-shadow: var(--rsm-shadow);
+}
+
+.rsm-bangkalan-hero-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 11;
+  object-fit: cover;
+  border-radius: 12px;
+  background: #e2e8f0;
+}
+
+.rsm-bangkalan-media-caption {
+  padding: 10px 6px 4px;
+  font-size: 0.85rem;
+  color: var(--rsm-muted);
+}
+
+.rsm-bangkalan-section {
+  padding: 48px 0;
+  background: transparent;
+}
+
+.rsm-bangkalan-section-alt {
+  background: var(--rsm-bg-soft);
+}
+
+.rsm-bangkalan-section-head {
+  margin-bottom: 28px;
+}
+
+.rsm-bangkalan-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+.rsm-bangkalan-card,
+.rsm-bangkalan-panel,
+.rsm-bangkalan-form {
+  background: var(--rsm-surface);
+  border: 1px solid #bae6fd;
+  border-radius: var(--rsm-radius);
+  padding: 22px;
+  box-shadow: var(--rsm-shadow);
+}
+
+.rsm-bangkalan-card-flex {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.rsm-bangkalan-table-wrap {
+  overflow-x: auto;
+  background: var(--rsm-surface);
+  border: 1px solid #bae6fd;
+  border-radius: var(--rsm-radius);
+  box-shadow: var(--rsm-shadow);
+}
+
+.rsm-bangkalan-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.95rem;
+}
+
+.rsm-bangkalan-table th,
+.rsm-bangkalan-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #e2e8f0;
+  vertical-align: top;
+}
+
+.rsm-bangkalan-table thead th {
+  background: #f0f9ff;
+  color: var(--rsm-text);
+  font-weight: 700;
+}
+
+.rsm-bangkalan-price-note {
+  margin-top: 12px;
+  font-size: 0.875rem;
+  color: var(--rsm-muted);
+}
+
+.rsm-bangkalan-steps {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 18px;
+}
+
+.rsm-bangkalan-step {
+  background: var(--rsm-surface);
+  border: 1px solid #bae6fd;
+  border-radius: var(--rsm-radius);
+  padding: 20px;
+  box-shadow: var(--rsm-shadow);
+}
+
+.rsm-bangkalan-step-num {
+  display: inline-block;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--rsm-blue);
+  background: #e0f2fe;
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.rsm-bangkalan-doctor-box {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.rsm-bangkalan-doctor-img {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #e2e8f0;
+  flex-shrink: 0;
+}
+
+.rsm-bangkalan-checklist {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+  display: grid;
+  gap: 10px;
+}
+
+.rsm-bangkalan-checklist li::before {
+  content: '✓ ';
+  color: var(--rsm-primary);
+  font-weight: 800;
+}
+
+.rsm-bangkalan-testimonial-box {
+  background: var(--rsm-surface);
+  border: 1px solid #bae6fd;
+  border-left: 5px solid var(--rsm-blue);
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: var(--rsm-shadow);
+}
+
+.rsm-bangkalan-quote {
+  font-size: 1.05rem;
+  font-style: italic;
+  margin: 0 0 8px;
+}
+
+.rsm-bangkalan-nap {
+  display: grid;
+  gap: 6px;
+  margin: 14px 0 0;
+}
+
+.rsm-bangkalan-nap dt {
+  font-weight: 700;
+  font-size: 0.875rem;
+  color: var(--rsm-muted);
+  margin-top: 6px;
+}
+
+.rsm-bangkalan-nap dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.rsm-bangkalan-map-box {
+  background: #ffffff;
+  border: 1px solid #bae6fd;
+  border-radius: var(--rsm-radius);
+  overflow: hidden;
+  box-shadow: var(--rsm-shadow);
+}
+
+.rsm-bangkalan-map-iframe {
+  display: block;
+  width: 100%;
+  min-height: 340px;
+  border: 0;
+  background: #e2e8f0;
+}
+
+.rsm-bangkalan-faq-list {
+  display: grid;
+  gap: 12px;
+}
+
+.rsm-bangkalan-faq-item {
+  background: var(--rsm-surface);
+  border: 1px solid #bae6fd;
+  border-radius: 14px;
+  padding: 16px 18px;
+}
+
+.rsm-bangkalan-faq-item summary {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.rsm-bangkalan-faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.rsm-bangkalan-faq-item summary::after {
+  content: '+';
+  font-size: 1.25rem;
+  color: var(--rsm-blue);
+}
+
+.rsm-bangkalan-faq-item[open] summary::after {
+  content: '−';
+}
+
+.rsm-bangkalan-faq-item p {
+  margin: 10px 0 0;
+  color: #334155;
+  font-size: 0.95rem;
+}
+
+.rsm-bangkalan-field-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+.rsm-bangkalan-field {
+  margin-bottom: 14px;
+}
+
+.rsm-bangkalan-field label {
+  display: block;
+  font-weight: 700;
+  font-size: 0.9rem;
+  margin-bottom: 6px;
+}
+
+.rsm-bangkalan-field input,
+.rsm-bangkalan-field select,
+.rsm-bangkalan-field textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--rsm-border);
+  border-radius: 10px;
+  font: inherit;
+  color: var(--rsm-text);
+  background: #ffffff;
+}
+
+.rsm-bangkalan-error {
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.rsm-bangkalan-fallback {
+  margin-top: 12px;
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.rsm-bangkalan-closing {
+  background: rgba(248, 250, 252, 0.92);
+  border-top: 1px solid #e2e8f0;
+  padding: 28px 0 76px;
+  font-size: 0.875rem;
+  color: var(--rsm-muted);
+}
+
+.rsm-bangkalan-closing-title {
+  font-size: 1rem;
+  margin: 0 0 4px;
+  color: var(--rsm-text);
+}
+
+.rsm-bangkalan-closing-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.rsm-bangkalan-closing-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+}
+
+.rsm-bangkalan-closing-links a {
+  color: var(--rsm-blue);
+  font-weight: 700;
+}
+
+.rsm-bangkalan-disclaimer {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #e2e8f0;
+  font-size: 0.8125rem;
+}
+
+.rsm-bangkalan-sticky-mobile {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 40;
+  padding: 10px 16px;
+  background: rgba(255, 255, 255, 0.96);
+  border-top: 1px solid #cbd5e1;
+  box-shadow: 0 -4px 16px rgba(15, 41, 66, 0.08);
+}
+
+.rsm-bangkalan-sticky-mobile .rsm-bangkalan-btn-block {
+  margin-top: 0;
+}
+
+@media (min-width: 768px) {
+  .rsm-bangkalan-subnav-links {
+    display: flex;
+  }
+  .rsm-bangkalan-hero-grid {
+    grid-template-columns: 1.15fr 0.85fr;
+  }
+  .rsm-bangkalan-split-2,
+  .rsm-bangkalan-booking-wrap,
+  .rsm-bangkalan-field-row {
+    grid-template-columns: 1fr 1fr;
+  }
+  .rsm-bangkalan-sticky-mobile {
+    display: none !important;
+  }
+  .rsm-bangkalan-closing {
+    padding-bottom: 32px;
+  }
+}
+
 
 

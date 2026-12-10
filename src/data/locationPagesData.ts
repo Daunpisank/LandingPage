@@ -35,10 +35,10 @@ export const LOCATION_PAGES: Record<LocationSlug, LocationPageData> = {
     cityName: 'Bangkalan',
     regionLabel: 'Madura, Jawa Timur',
     clinicName: 'Sunat Nano Circumcision Bangkalan',
-    seoTitle: 'Layanan Sunat Modern di Bangkalan | Sunat Nano',
+    seoTitle: 'Rumah Sunat Modern Bangkalan | Sunat Anak & Dewasa Aman',
     seoDescription:
-      'Klinik sunat modern di Bangkalan (Ruko Khayangan, Burneh). Bius tanpa jarum, metode Nano Klemp & Bipolar tanpa jahitan, ramah anak & layanan Home Visit.',
-    h1: 'Layanan Sunat Modern di Bangkalan',
+      'Rumah sunat modern Bangkalan untuk anak & dewasa. Alat steril, nyaman, didampingi tenaga medis, harga transparan. Booking konsultasi via WhatsApp.',
+    h1: 'Rumah Sunat Modern Bangkalan untuk Anak & Dewasa',
     subtitle: 'Klinik Khitan Ramah Anak, Tanpa Jarum Suntik & Tanpa Jahitan di Madura',
     introParagraphs: [
       'Sunat Nano Circumcision Bangkalan hadir sebagai pusat layanan sunat modern dan ramah anak di kawasan Ruko Khayangan, Burneh, Bangkalan. Kami membantu Ayah dan Bunda di seluruh Madura (Bangkalan, Sampang, Pamekasan, hingga Sumenep) memberikan pengalaman khitan yang aman, tenang, dan minim trauma.',

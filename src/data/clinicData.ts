@@ -1,5 +1,3 @@
-import clinicMainExteriorImg from '../assets/images/clinic_main_exterior_1795064974800.jpg';
-
 export const WHATSAPP_CONFIG = {
   phoneNumber: '6285236959788',
   displayNumber: '0852-3695-9788',
@@ -15,7 +13,7 @@ export function buildWhatsAppLink(customMessage?: string): string {
 export const ASSETS = {
   mascotLogo: '/assets/aistudio/WhatsApp_Image_2026-07-15_at_14.33.22_7ea65c16.jpeg',
   pricelistPoster: '/assets/aistudio/Pricelist_lengkap_2c1365d3.jpg',
-  clinicMainExterior: clinicMainExteriorImg,
+  clinicMainExterior: '/assets/aistudio/WhatsApp_Image_2026-11-26_at_11.27.22_36d750f9.jpeg',
 };
 
 export const HERO_GALLERY_PHOTOS = [
