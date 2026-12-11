@@ -40,8 +40,8 @@ export default defineConfig(() => {
       },
     },
     define: {
-      __GOOGLE_MAPS_API_KEY__: JSON.stringify(
-        process.env.VITE_GOOGLE_MAPS_API_KEY || process.env.GOOGLE_MAPS_API_KEY || ''
+      __GOOGLE_MAPS_API_KEY__: JSON.stringify('AQ.Ab8RN6IIJrvL9Avxti94yxJCuR6V4MNZL8r_xaJrrDmeFqtW7Q'
+        
       ),
     },
     server: {
