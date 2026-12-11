@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { SEO_SITE } from '../data/seoConfig';
 import { LOCATION_PAGES } from '../data/locationPagesData';
 import { PARENT_TESTIMONIALS, WHATSAPP_CONFIG, buildWhatsAppLink } from '../data/clinicData';
@@ -90,9 +90,6 @@ export const BangkalanLandingPage: React.FC<BangkalanLandingPageProps> = ({ onNa
   const [catatan, setCatatan] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
   const [fallbackUrl, setFallbackUrl] = useState<string | null>(null);
-  const [showStickyMobile, setShowStickyMobile] = useState(false);
-
-  const bookingRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     document.title = seoTitle;
@@ -209,21 +206,6 @@ export const BangkalanLandingPage: React.FC<BangkalanLandingPageProps> = ({ onNa
       if (existing) existing.remove();
     };
   }, [canonicalUrl, heroImageUrl, loc, seoDescription, seoTitle]);
-
-  useEffect(() => {
-    const onScroll = () => {
-      const scrolledPastHero = window.scrollY > 380;
-      let nearBooking = false;
-      if (bookingRef.current) {
-        const rect = bookingRef.current.getBoundingClientRect();
-        nearBooking = rect.top < window.innerHeight - 100 && rect.bottom > 100;
-      }
-      setShowStickyMobile(scrolledPastHero && !nearBooking);
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
 
   const handleBookingSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -899,7 +881,6 @@ export const BangkalanLandingPage: React.FC<BangkalanLandingPageProps> = ({ onNa
       {/* 11. SECTION BOOKING VIA WHATSAPP */}
       <section
         id="booking"
-        ref={bookingRef}
         className="rsm-bangkalan-section rsm-bangkalan-section-alt"
       >
         <div className="rsm-bangkalan-container">
@@ -1064,22 +1045,6 @@ export const BangkalanLandingPage: React.FC<BangkalanLandingPageProps> = ({ onNa
           </p>
         </div>
       </aside>
-
-      {/* Sticky CTA WhatsApp Khusus Mobile */}
-      {showStickyMobile && (
-        <div className="rsm-bangkalan-sticky-mobile">
-          <a
-            href={buildWhatsAppLink(
-              'Halo Sunat Nano Bangkalan, saya ingin booking sunat modern di Bangkalan.'
-            )}
-            className="rsm-bangkalan-btn rsm-bangkalan-btn-wa rsm-bangkalan-btn-block"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Booking / Konsultasi WhatsApp
-          </a>
-        </div>
-      )}
     </div>
   );
 };

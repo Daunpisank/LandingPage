@@ -63,6 +63,7 @@ import { BlogDetailPage } from './components/BlogDetailPage';
 import { LOCATION_PAGES, type LocationSlug } from './data/locationPagesData';
 import { BLOG_ARTICLES } from './data/blogData';
 import { SunatNanoWordmark } from './components/SunatNanoWordmark';
+import { MobileBottomNav } from './components/MobileBottomNav';
 import { getInitialBranchesData, isQuotaInCooldown } from './utils/placesCache';
 
 declare const __GOOGLE_MAPS_API_KEY__: string;
@@ -2516,7 +2517,7 @@ export default function App() {
 
       {/* FOOTER */}
       <footer className="typo-footer border-t-4 border-t-[#F2B029] bg-[#0F2942] text-white">
-        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+        <div className="mx-auto max-w-6xl px-4 pt-14 pb-28 md:pb-14 sm:px-6">
           <div className="grid gap-10 md:grid-cols-12">
             {/* Brand & Tagline */}
             <div className="md:col-span-5">
@@ -2644,7 +2645,7 @@ export default function App() {
         type="button"
         onClick={() => openConsultation()}
         aria-label="Konsultasi Gratis via WhatsApp"
-        className="floating-wa-btn fixed bottom-5 right-5 z-40 rounded-full bg-[#25D366] text-sm sm:text-base font-bold text-white shadow-lg hover:bg-[#1EBE5D] transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25D366]"
+        className="floating-wa-btn fixed bottom-24 right-4 md:bottom-5 md:right-5 z-40 rounded-full bg-[#25D366] text-sm sm:text-base font-bold text-white shadow-lg hover:bg-[#1EBE5D] transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25D366]"
       >
         {/* GANTI DENGAN GAMBAR MASKOT KUCING ANDA (PNG Transparan) */}
         <img
@@ -2659,6 +2660,9 @@ export default function App() {
         />
         <span className="hidden sm:inline">Konsultasi Gratis</span>
       </button>
+
+      {/* Sticky Bottom Navigation Bar Khusus Mobile (Instagram-Style) */}
+      <MobileBottomNav />
 
       {/* Pop-up Modal Konsultasi Gratis via WhatsApp */}
       <WhatsAppModal
